@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#D4121F">
 <title>Boulangerie W&amp;M, Saint-Michel-sur-Orge : ceci n’est pas une pomme</title>
 <meta name="description" content="Pâtisseries en trompe-l’œil faites maison à Saint-Michel-sur-Orge. Maquette de présentation.">
 <link rel="icon" href="assets/favicon.png">
-<link rel="preload" href="assets/fonts/playwrite-fr-moderne-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#collection">Aller à la collection</a>
 
 <header class="nav">
-  <a class="logo" href="#/" aria-label="Boulangerie W&amp;M, accueil"><img src="assets/logo-or.png" alt="" width="42" height="42"><span>Boulangerie W&amp;M</span></a>
+  <a class="logo" href="#/" aria-label="Boulangerie W&amp;M, accueil"><img src="assets/logo-or.png" alt="" width="34" height="34"><span>W&amp;M</span></a>
   <nav class="links" aria-label="Navigation principale">
     <a href="#collection">La collection</a>
     <a href="#atelier">L’atelier</a>
@@ -27,143 +27,237 @@
   <a class="cartbtn" href="#venir" data-unless="ordering">Nous trouver</a>
 </header>
 
+<!-- Suivi du défilement : la pomme descend le long du fil, chapitre après chapitre -->
+<aside class="fil" id="fil" aria-hidden="true">
+  <span class="fil-nom" id="filNom"></span>
+  <div class="fil-rail"><i class="fil-plein"></i><i class="fil-pomme"></i></div>
+  <span class="fil-pct" id="filPct">0</span>
+</aside>
+
 <main id="home">
-  <!-- Le seuil : une pomme qui n'en est pas une -->
-  <section class="seuil" id="seuil" data-open="false">
-    <div class="wrap seuil-grid">
-      <div class="seuil-txt">
-        <p class="lieu">Boulangerie-pâtisserie à Saint-Michel-sur-Orge</p>
-        <h1 class="hand" id="legende" aria-live="polite">Ceci n’est pas une pomme.</h1>
-        <p class="suite" id="suite">Regardez bien. Puis vérifiez.</p>
+
+  <!-- Chapitre 1 : la pomme, puis la coupe, puis la preuve -->
+  <section class="hero" id="seuil" data-scene="pin" data-chapter="Le doute">
+    <div class="stage">
+      <div class="halo" aria-hidden="true"></div>
+      <h1 class="h-doute"><span class="l1">Ceci n’est pas</span><span class="l2">une pomme.</span></h1>
+
+      <span class="sticker s1 depth" style="--d:1.6" aria-hidden="true"><b>W&amp;M</b><i>faux fruit</i><u>n° 4011</u></span>
+      <span class="sticker s2 depth" style="--d:-1.1" aria-hidden="true"><b>100 %</b><i>fait maison</i><u>dès 6 h</u></span>
+      <span class="sticker s3 depth" style="--d:2.2" aria-hidden="true"><b>91</b><i>Saint-Michel</i><u>sur-Orge</u></span>
+
+      <div class="pomme depth" style="--d:.5" aria-hidden="true">
+        <svg class="coupe" viewBox="0 0 400 440">
+          <defs>
+            <path id="corps" d="M200 80C150 58 60 82 57 202c-3 100 63 168 143 168s146-68 143-168C340 82 250 58 200 80Z"/>
+            <radialGradient id="gCoeur" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#FF5C7A"/><stop offset=".55" stop-color="#C4123C"/><stop offset="1" stop-color="#7C0622"/></radialGradient>
+            <radialGradient id="gMousse" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFDF7"/><stop offset="1" stop-color="#F3DCC6"/></radialGradient>
+            <linearGradient id="gSable" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F0BC6C"/><stop offset="1" stop-color="#C98A3C"/></linearGradient>
+          </defs>
+          <ellipse cx="200" cy="408" rx="150" ry="16" fill="#000" opacity=".22"/>
+          <path d="M52 366c0 26 66 44 148 44s148-18 148-44v14c0 26-66 44-148 44S52 406 52 380Z" fill="#A86A26"/>
+          <ellipse cx="200" cy="366" rx="148" ry="44" fill="url(#gSable)"/>
+          <use href="#corps" fill="#A30A18"/>
+          <use href="#corps" fill="url(#gMousse)" transform="translate(200 226) scale(.92) translate(-200 -226)"/>
+          <path d="M200 150c-52-8-88 30-86 82 2 50 40 84 88 84s86-36 84-86c-2-50-38-74-86-80Z" fill="url(#gCoeur)"/>
+          <path d="M150 196c10-22 36-32 58-28" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/>
+          <g fill="#FFD3DC" opacity=".8"><circle cx="170" cy="250" r="4"/><circle cx="214" cy="272" r="5"/><circle cx="244" cy="226" r="4"/><circle cx="196" cy="216" r="3"/><circle cx="232" cy="290" r="3"/><circle cx="158" cy="284" r="3"/></g>
+          <path d="M200 92c3-18 8-34 16-48" fill="none" stroke="#4A2A12" stroke-width="10" stroke-linecap="round"/>
+        </svg>
+        <svg class="peau" viewBox="0 0 400 440">
+          <defs>
+            <radialGradient id="gPeau" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#FF6B60"/><stop offset=".38" stop-color="#E5121F"/><stop offset=".8" stop-color="#B00816"/><stop offset="1" stop-color="#7A0410"/></radialGradient>
+            <linearGradient id="gReflet" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient>
+          </defs>
+          <ellipse cx="200" cy="408" rx="150" ry="16" fill="#000" opacity=".22"/>
+          <path d="M52 366c0 26 66 44 148 44s148-18 148-44v14c0 26-66 44-148 44S52 406 52 380Z" fill="#A86A26"/>
+          <ellipse cx="200" cy="366" rx="148" ry="44" fill="url(#gSable)"/>
+          <ellipse cx="200" cy="362" rx="118" ry="26" fill="#5A0008" opacity=".45"/>
+          <use href="#corps" fill="url(#gPeau)"/>
+          <ellipse cx="200" cy="88" rx="46" ry="13" fill="#6E0410" opacity=".55"/>
+          <path d="M96 190c6-58 44-92 92-98-30 22-52 52-58 104-4 30-40 26-34-6Z" fill="url(#gReflet)"/>
+          <ellipse cx="262" cy="126" rx="20" ry="9" fill="#fff" opacity=".75" transform="rotate(24 262 126)"/>
+          <path d="M112 300c28 44 86 60 138 44" fill="none" stroke="#FF9D8F" stroke-opacity=".45" stroke-width="8" stroke-linecap="round"/>
+          <path d="M200 92c3-18 8-34 16-48" fill="none" stroke="#4A2A12" stroke-width="10" stroke-linecap="round"/>
+        </svg>
+        <i class="lame"></i>
+        <ul class="legendes">
+          <li style="--k:0"><b>La coque</b>fine comme une peau</li>
+          <li style="--k:1"><b>La mousse</b>légère, presque rien</li>
+          <li style="--k:2"><b>Le cœur</b>fruits rouges</li>
+          <li style="--k:3"><b>Le sablé</b>pour le croquant</li>
+        </ul>
+      </div>
+
+      <div class="h-aveu">
+        <p class="kicker">Regardez bien. Puis vérifiez.</p>
+        <h2>C’est une <em>pâtisserie.</em></h2>
+        <p class="suite">Une coque brillante, une mousse, un cœur de fruits rouges. Comme tout ce que vous allez voir ici, elle est faite maison.</p>
         <div class="ctas">
-          <button class="btn r" id="bite">Croquer pour vérifier</button>
-          <a class="btn g apres" href="#collection" data-need="ordering">Commander</a>
-          <a class="btn o apres" href="#collection">Voir la collection</a>
+          <a class="btn n" href="#collection">Voir la collection</a>
+          <a class="btn o" href="#coupe-file" data-need="ordering">Commander</a>
         </div>
       </div>
-      <figure class="cadre">
-        <div class="toile">
-          <img class="ferme" src="assets/photos/pomme.jpg" alt="Une pomme rouge brillante posée sur une assiette dorée" width="472" height="834">
-          <img class="ouvert" src="assets/photos/pomme-ouverte.jpg" alt="La même pomme ouverte : une coque, une mousse et un cœur de fruits rouges" width="472" height="834">
-        </div>
-        <figcaption class="cartel"><b>La Pomme</b><span>Pâtisserie en trompe-l’œil</span><span>Boulangerie W&amp;M, faite maison</span></figcaption>
+
+      <figure class="preuve depth" style="--d:-.8">
+        <img src="assets/photos/pomme-ouverte.jpg" alt="La pomme ouverte : une coque, une mousse et un cœur de fruits rouges" width="473" height="834">
+        <figcaption class="hand">La preuve, en vrai.</figcaption>
       </figure>
+
+      <p class="defile" aria-hidden="true"><span>Faites défiler pour la couper</span><i></i></p>
     </div>
   </section>
 
-  <section class="bande" aria-label="Faux fruits, vraies pâtisseries"><div class="wrap"><p>Faux fruits.<br>Vraies pâtisseries.</p></div></section>
-  <div class="damier" aria-hidden="true"></div>
+  <!-- Bandeaux qui se croisent avec le défilement -->
+  <section class="bandes" data-scene data-chapter="Le doute" aria-label="Faux fruits, vraies pâtisseries">
+    <p class="b1" aria-hidden="true"><span>Faux fruits ✺ Vraies pâtisseries ✺ Faux fruits ✺ Vraies pâtisseries ✺ Faux fruits ✺ Vraies pâtisseries ✺ Faux fruits ✺ Vraies pâtisseries ✺ </span></p>
+    <p class="b2" aria-hidden="true"><span>Regardez bien ✺ Puis croquez ✺ Regardez bien ✺ Puis croquez ✺ Regardez bien ✺ Puis croquez ✺ Regardez bien ✺ Puis croquez ✺ Regardez bien ✺ Puis croquez ✺ </span></p>
+    <p class="sr">Faux fruits. Vraies pâtisseries.</p>
+  </section>
 
-  <!-- Le mur cannelé de la boutique et son enseigne dorée -->
-  <section class="mur manifeste">
+  <!-- Chapitre 2 : le manifeste, lu au rythme du défilement -->
+  <section class="manifeste" data-scene data-chapter="La maison">
     <div class="wrap manifeste-grid">
-      <img class="enseigne" src="assets/logo-or.png" alt="" width="220" height="220">
+      <img class="enseigne" src="assets/logo-or.png" alt="" width="220" height="220" data-par="-.25">
       <div>
-        <p class="grand">Ici, on fabrique des fruits qui n’ont jamais poussé sur un arbre. Une coque fine comme une peau, un cœur qu’on ne devine pas, et ce petit silence au moment de la première cuillère.</p>
+        <p class="grand" id="grand">Ici, on fabrique des fruits qui n’ont jamais poussé sur un arbre. Une coque fine comme une peau, un cœur qu’on ne devine pas, et ce petit silence au moment de la première cuillère.</p>
         <ul class="faits">
-          <li><b>Faites maison</b>Toutes nos créations sortent de notre atelier.</li>
-          <li><b>347 000 abonnés</b>Ils nous suivent sur Instagram.</li>
-          <li><b>Dès 6 h</b>Du lundi au samedi, jusqu’à 21 h.</li>
+          <li data-reveal><b>100 %</b>fait maison, dans notre atelier.</li>
+          <li data-reveal><b><span data-count="347000">347 000</span></b>abonnés nous suivent sur Instagram.</li>
+          <li data-reveal><b>6 h → 21 h</b>du lundi au samedi.</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <section class="galerie" id="collection">
-    <div class="wrap">
-      <div class="tete"><h2 class="hand">La collection</h2><p>Les trompe-l’œil en vitrine aujourd’hui. <span class="demo-note">Noms et prix de démonstration</span></p></div>
-      <div class="accrochage" id="pieces"></div>
-    </div>
-  </section>
-
-  <section class="temporaire" data-need="drops">
-    <div class="wrap temporaire-grid">
-      <figure class="cadre petit"><div class="toile"><img src="assets/photos/noel.jpg" alt="Bonshommes de neige et boules de Noël en pâtisserie" loading="lazy"></div></figure>
-      <div>
-        <h2 class="hand">Exposition temporaire : Noël</h2>
-        <p>Bonshommes de neige, boules et champignons : la collection de saison est en vitrine, et elle part vite. Laissez votre numéro, on vous prévient dès qu’une nouveauté sort.</p>
-        <form class="inline" id="alertForm"><label class="sr" for="alertTel">Votre numéro de téléphone</label><input id="alertTel" type="tel" placeholder="Votre numéro" required><button class="btn g">Me prévenir</button></form>
+  <!-- Chapitre 3 : la collection, un monde de couleur par fruit, défilement horizontal -->
+  <section class="galerie" id="collection" data-scene="rail" data-chapter="La collection">
+    <div class="stage">
+      <div class="rail" id="rail">
+        <div class="volet ouverture">
+          <p class="kicker">Chapitre 3</p>
+          <h2>La <em>collection.</em></h2>
+          <p>Neuf fruits. Aucun n’a poussé sur un arbre. <span class="demo-note">Noms et prix de démonstration</span></p>
+          <span class="fleche" aria-hidden="true">→</span>
+        </div>
+        <div class="pieces" id="pieces"></div>
+        <div class="volet cloture">
+          <h2>Tout se <em>mange.</em></h2>
+          <p>À la cuillère, de préférence.</p>
+          <a class="btn n" href="#vitrine">Le reste de la vitrine</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Le jeu : leur plateau à damier, bordé de rouge -->
-  <section class="mur jeu" id="jeu">
+  <section class="temporaire" data-need="drops" data-scene data-chapter="La saison">
+    <div class="neige n1" aria-hidden="true"></div><div class="neige n2" aria-hidden="true"></div><div class="neige n3" aria-hidden="true"></div>
+    <div class="wrap temporaire-grid">
+      <figure class="affiche" data-par=".18"><img src="assets/photos/noel.jpg" alt="Bonshommes de neige et boules de Noël en pâtisserie" loading="lazy"><span class="sticker mini" aria-hidden="true"><b>Noël</b><i>édition</i><u>limitée</u></span></figure>
+      <div data-reveal>
+        <p class="kicker">Exposition temporaire</p>
+        <h2>Noël, tant qu’il <em>en reste.</em></h2>
+        <p>Bonshommes de neige, boules et champignons : la collection de saison est en vitrine, et elle part vite. Laissez votre numéro, on vous prévient dès qu’une nouveauté sort.</p>
+        <form class="inline" id="alertForm"><label class="sr" for="alertTel">Votre numéro de téléphone</label><input id="alertTel" type="tel" placeholder="Votre numéro" required><button class="btn n">Me prévenir</button></form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapitre 4 : le jeu, le plateau à damier se couche avec le défilement -->
+  <section class="jeu" id="jeu" data-scene data-chapter="Le jeu">
     <div class="wrap jeu-grid">
-      <div>
-        <h2 class="hand">Trouvez le vrai fruit</h2>
+      <div data-reveal>
+        <p class="kicker">À vous de jouer</p>
+        <h2>Trouvez le <em>vrai</em> fruit.</h2>
         <p>Un seul vrai fruit s’est glissé sur ce plateau. Vous avez trois essais.</p>
         <p class="verdict" id="verdict" aria-live="polite"></p>
         <button class="btn n" id="rejouer" hidden>Rejouer</button>
       </div>
-      <div class="plateau" id="plateau"></div>
+      <div class="plateau-3d"><div class="plateau" id="plateau"></div></div>
     </div>
   </section>
 
-  <section class="atelier" id="atelier">
-    <div class="wrap tete"><h2 class="hand">L’atelier</h2><p>Tout est fait maison. On verse, on garnit, on signe chaque pièce avant de la mettre en vitrine.</p></div>
-    <div class="pellicule" id="gestes" tabindex="0" aria-label="Les gestes de l’atelier en photos"></div>
+  <!-- Chapitre 5 : l'atelier, les gestes défilent pendant que les verbes restent -->
+  <section class="atelier" id="atelier" data-scene data-chapter="L’atelier">
+    <div class="wrap atelier-grid">
+      <div class="verbes">
+        <p class="kicker">L’atelier</p>
+        <ol id="verbes"></ol>
+        <p class="apart">Tout est fait maison, chaque pièce est signée avant d’entrer en vitrine.</p>
+      </div>
+      <div class="gestes" id="gestes"></div>
+    </div>
   </section>
 
-  <section class="vitrine" id="vitrine">
+  <section class="vitrine" id="vitrine" data-scene data-chapter="La vitrine">
     <div class="wrap">
-      <div class="tete"><h2 class="hand">Le reste de la vitrine</h2><p>Flans, coupes, viennoiseries et de quoi déjeuner.</p></div>
+      <div class="tete" data-reveal><p class="kicker">Et aussi</p><h2>Le reste de la <em>vitrine.</em></h2><p>Flans, coupes, viennoiseries et de quoi déjeuner.</p></div>
       <div class="carte" id="catalog"></div>
     </div>
   </section>
 
-  <section class="mur coupefile" id="coupe-file" data-need="ordering">
-    <div class="wrap coupefile-grid">
-      <div>
-        <h2 class="hand">Le coupe-file</h2>
+  <!-- Chapitre 6 : le coupe-file, le billet double toute la file -->
+  <section class="coupefile" id="coupe-file" data-need="ordering" data-scene data-chapter="Le coupe-file">
+    <div class="wrap">
+      <div class="coupefile-tete" data-reveal>
+        <p class="kicker">Click &amp; collect</p>
+        <h2>Le coupe-<em>file.</em></h2>
         <p>Certains jours, la file s’allonge jusque sur le trottoir. Commandez en ligne, choisissez votre heure, et passez directement au comptoir.</p>
-        <ol class="etapes">
-          <li>Choisissez vos pièces dans la vitrine du jour.</li>
-          <li>Réservez votre heure de retrait, dès aujourd’hui.</li>
-          <li>Donnez votre nom au comptoir : votre commande vous attend.</li>
-        </ol>
-        <a class="btn n" href="#collection">Commander</a>
       </div>
-      <div class="billets">
-        <figure class="photo-file"><img src="assets/photos/file.jpg" alt="La file d’attente devant la boulangerie" loading="lazy"><figcaption class="hand">La file, certains jours.</figcaption></figure>
-        <div class="ticket" aria-label="Exemple de coupe-file"><span class="tampon">Coupe-file</span><b>N° 103</b><span>Retrait aujourd’hui à 12&nbsp;h&nbsp;30</span><span>Boulangerie W&amp;M</span></div>
-      </div>
+    </div>
+    <div class="trottoir" aria-hidden="true">
+      <div class="file-gens" id="gens"></div>
+      <div class="porte"><b>W&amp;M</b></div>
+      <div class="billet-vol"><div class="ticket"><span class="tampon">Coupe-file</span><b>N° 103</b><span>Retrait à 12&nbsp;h&nbsp;30</span></div></div>
+      <div class="tapis"></div>
+    </div>
+    <div class="wrap coupefile-bas">
+      <ol class="etapes">
+        <li data-reveal><b>1</b>Choisissez vos pièces dans la vitrine du jour.</li>
+        <li data-reveal><b>2</b>Réservez votre heure de retrait, dès aujourd’hui.</li>
+        <li data-reveal><b>3</b>Donnez votre nom au comptoir : votre commande vous attend.</li>
+      </ol>
+      <a class="btn n" href="#collection">Commander</a>
     </div>
   </section>
 
-  <section class="surmesure" id="sur-mesure">
+  <section class="surmesure" id="sur-mesure" data-scene data-chapter="Sur mesure">
     <div class="wrap surmesure-grid">
       <div>
-        <h2 class="hand">Sur mesure</h2>
+        <p class="kicker">Sur commande</p>
+        <h2>Sur <em>mesure.</em></h2>
         <p data-need="preorder">Un anniversaire, une fête, un cadeau : choisissez la date, le nombre de parts, et réservez votre pièce en ligne.</p>
         <p data-unless="preorder">Un anniversaire, une fête, un cadeau : décrivez-nous votre envie, on vous rappelle pour en parler.</p>
-        <div class="duo"><img src="assets/photos/gateau-roses.jpg" alt="Gâteau composé de roses rouges" loading="lazy"><img src="assets/photos/coffret.jpg" alt="Coffrets noirs W&amp;M avec boîtes métal et pelle dorée" loading="lazy"></div>
+        <div class="duo"><img src="assets/photos/gateau-roses.jpg" alt="Gâteau composé de roses rouges" loading="lazy" data-par=".12"><img src="assets/photos/coffret.jpg" alt="Coffrets noirs W&amp;M avec boîtes métal et pelle dorée" loading="lazy" data-par="-.12"></div>
         <p class="devise hand">Des moments doux, faits pour vous.</p>
         <p class="note">C’est écrit à l’intérieur de chaque coffret.</p>
       </div>
-      <form class="panel" id="customForm">
+      <form class="panel" id="customForm" data-reveal>
         <h3 data-need="preorder">Réserver une pièce</h3><h3 data-unless="preorder">Faire une demande</h3>
         <label>Votre envie<select name="type"><option>Gâteau d’anniversaire</option><option>Pièce en trompe-l’œil</option><option>Assortiment pour un événement</option><option>Coffret à offrir</option></select></label>
         <div class="two"><label>Nombre de parts<select name="parts"><option>6</option><option>8</option><option>10</option><option>12</option><option>20 et plus</option></select></label>
         <label data-need="preorder">Date de retrait<input name="date" type="date"></label></div>
         <div class="two"><label>Votre nom<input name="nom" required autocomplete="name"></label><label>Téléphone<input name="tel" type="tel" required autocomplete="tel"></label></div>
         <label>Un mot pour nous<textarea name="msg" rows="3" placeholder="Parfums, prénom à inscrire, allergies…"></textarea></label>
-        <button class="btn g" data-need="preorder">Réserver ma pièce</button><button class="btn g" data-unless="preorder">Envoyer ma demande</button>
+        <button class="btn n" data-need="preorder">Réserver ma pièce</button><button class="btn n" data-unless="preorder">Envoyer ma demande</button>
         <p class="note">Maquette : aucune demande n’est réellement envoyée.</p>
       </form>
     </div>
   </section>
 
-  <section class="reseaux" id="reseaux">
-    <div class="wrap tete"><h2 class="hand">L’original est ici</h2><p>Les vidéos font le tour des réseaux. Les pâtisseries, elles, ne quittent pas Saint-Michel-sur-Orge. <a href="https://www.instagram.com/boulangerie_wm/" target="_blank" rel="noopener">Suivre @boulangerie_wm sur Instagram</a></p></div>
-    <div class="pellicule fine" id="reels"></div>
+  <section class="reseaux" id="reseaux" data-scene data-chapter="Les réseaux">
+    <div class="wrap tete" data-reveal><p class="kicker">347 000 abonnés</p><h2>L’original est <em>ici.</em></h2><p>Les vidéos font le tour des réseaux. Les pâtisseries, elles, ne quittent pas Saint-Michel-sur-Orge. <a href="https://www.instagram.com/boulangerie_wm/" target="_blank" rel="noopener">Suivre @boulangerie_wm sur Instagram</a></p></div>
+    <div class="pellicule" id="reels"></div>
   </section>
 
-  <section class="venir" id="venir">
+  <!-- Chapitre final : le tapis rouge se déroule jusqu'à la porte -->
+  <section class="venir" id="venir" data-scene data-chapter="Venir">
+    <div class="tapis-rouge" aria-hidden="true"><i></i></div>
     <div class="wrap venir-grid">
-      <img src="assets/photos/devanture.jpg" alt="La devanture anthracite de la boulangerie, tapis rouge et potelets dorés" loading="lazy">
-      <div>
-        <h2 class="hand">Le tapis rouge est sorti</h2>
+      <figure class="devanture" data-par=".14"><img src="assets/photos/devanture.jpg" alt="La devanture anthracite de la boulangerie, tapis rouge et potelets dorés" loading="lazy"></figure>
+      <div data-reveal>
+        <p class="kicker">Dernier chapitre</p>
+        <h2>Le tapis rouge est <em>sorti.</em></h2>
         <p class="adresse">1 rue de Sainte-Geneviève<br>91240 Saint-Michel-sur-Orge</p>
         <p class="etat"><span class="dot" id="dot"></span><span id="status">Ouvert</span></p>
         <table class="hours"><caption class="sr">Horaires d’ouverture</caption>
@@ -171,7 +265,7 @@
           <tr><th scope="row">Dimanche</th><td>Fermé</td></tr>
         </table>
         <div class="ctas">
-          <a class="btn g" href="https://www.google.com/maps/search/?api=1&amp;query=Boulangerie+W%26M+1+rue+de+Sainte-Genevi%C3%A8ve+91240+Saint-Michel-sur-Orge" target="_blank" rel="noopener">Ouvrir l’itinéraire</a>
+          <a class="btn n" href="https://www.google.com/maps/search/?api=1&amp;query=Boulangerie+W%26M+1+rue+de+Sainte-Genevi%C3%A8ve+91240+Saint-Michel-sur-Orge" target="_blank" rel="noopener">Ouvrir l’itinéraire</a>
           <button class="btn o" id="callBtn">Appeler</button>
         </div>
       </div>
@@ -181,13 +275,13 @@
 
 <main id="shop" hidden>
   <div class="wrap">
-    <div class="tete"><h2 class="hand">Les commandes du jour</h2><p><a href="#/">Retour au site</a></p></div>
+    <div class="tete"><h2>Les commandes du jour</h2><p><a href="#/">Retour au site</a></p></div>
     <div class="tabs" id="shopTabs"></div>
     <div id="shopBody"></div>
   </div>
 </main>
 
-<footer>
+<footer data-scene>
   <div class="wrap fcols">
     <div><img src="assets/logo-or.png" alt="" width="60" height="60"><p>Boulangerie W&amp;M<br>1 rue de Sainte-Geneviève, 91240 Saint-Michel-sur-Orge</p></div>
     <div><a href="#collection">La collection</a><a href="#sur-mesure">Sur mesure</a><a href="#venir">Horaires et accès</a></div>
@@ -195,6 +289,7 @@
   </div>
   <p class="fin hand wrap">Ceci n’est pas encore votre site.</p>
   <p class="fdemo wrap">Maquette de présentation réalisée par <a href="https://magar-developpement.fr" target="_blank" rel="noopener">Magar Développement</a>. Commandes et paiements simulés, noms et prix à valider.</p>
+  <p class="geant" aria-hidden="true">W&amp;M</p>
 </footer>
 
 <div class="mbar" data-need="ordering"><button class="btn g" id="mbarBtn"><span id="mbarL">Commander</span> <span id="mbarN"></span></button></div>
@@ -216,5 +311,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="motion.js"></script>
 </body>
 </html>

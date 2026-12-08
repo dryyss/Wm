@@ -70,12 +70,14 @@ function slots(today) {
 }
 
 /* ---------- catalogue ---------- */
-function piece(i) {
-  const o = isOut(i), n = left(i);
-  return `<article class="piece${o ? ' out' : ''}">
-    ${i.b && !o ? `<span class="etiquette">${i.b}</span>` : ''}
-    <div class="toile"><img src="${i.img}" alt="${esc(i.n)}" loading="lazy"></div>
-    <div class="cartel"><b>${i.n}</b><span>${i.d}</span>${o ? '<span class="reste">Épuisée aujourd’hui</span>' : on('stock') && n <= 6 ? `<span class="reste">Plus que ${n} aujourd’hui</span>` : ''}
+function piece(i, k) {
+  const o = isOut(i), n = left(i), court = i.n.replace(/^(La |Le |L’)/, '');
+  return `<article class="piece w-${i.id}${o ? ' out' : ''}" style="--i:${k}">
+    <span class="nom-geant" aria-hidden="true">${court}</span>
+    <div class="cadre"><div class="toile"><img src="${i.img}" alt="${esc(i.n)}" loading="lazy"></div>
+      <span class="sticker mini" aria-hidden="true"><b>W&amp;M</b><i>faux fruit</i><u>n° ${String(k + 1).padStart(2, '0')}</u></span>
+      ${i.b && !o ? `<span class="etiquette">${i.b}</span>` : ''}</div>
+    <div class="cartel"><span class="num">${String(k + 1).padStart(2, '0')} / ${String(MENU[0].items.length).padStart(2, '0')}</span><h3>${i.n}</h3><p>${i.d}</p>${o ? '<span class="reste">Épuisée aujourd’hui</span>' : on('stock') && n <= 6 ? `<span class="reste">Plus que ${n} aujourd’hui</span>` : ''}
       <div class="rang"><span class="prix">${E(price(i))}</span>${on('ordering') ? `<button class="add" data-add="${i.id}" ${o ? 'disabled' : ''}>${o ? 'Épuisée' : 'Ajouter'}</button>` : ''}</div></div>
   </article>`;
 }
@@ -85,11 +87,14 @@ function ligne(i) {
 }
 function renderCatalog() {
   $('#pieces').innerHTML = MENU[0].items.map(piece).join('');
+  $('#pieces').style.setProperty('--n', MENU[0].items.length);
   $('#catalog').innerHTML = MENU.slice(1).map(c => `<div class="rayon"><h3>${c.name}</h3><p>${c.sub}</p><ul class="lignes">${c.items.map(ligne).join('')}</ul></div>`).join('');
 }
 function renderStatic() {
-  $('#gestes').innerHTML = GESTES.map(([n, l]) => `<figure><img src="${P + n}.jpg" alt="" loading="lazy"><figcaption class="hand">${l}</figcaption></figure>`).join('');
-  $('#reels').innerHTML = REELS.map(n => `<a href="https://www.instagram.com/boulangerie_wm/" target="_blank" rel="noopener" aria-label="Voir la publication sur Instagram"><img src="${P + n}.jpg" alt="" loading="lazy"></a>`).join('');
+  $('#verbes').innerHTML = GESTES.map(([, l], k) => `<li style="--k:${k}">${l}</li>`).join('');
+  $('#gestes').innerHTML = GESTES.map(([n, l], k) => `<figure style="--k:${k}"><img src="${P + n}.jpg" alt="" loading="lazy"><figcaption class="hand">${l}</figcaption></figure>`).join('');
+  $('#gens').innerHTML = Array.from({ length: 16 }, (_, k) => `<i style="--k:${k};--c:${['#D4121F', '#FF9D1C', '#10233F', '#E8336D', '#1B0F0B', '#7FA23A', '#A30A15'][k % 7]}"></i>`).join('');
+  $('#reels').innerHTML = [...REELS, ...REELS].map(n => `<a href="https://www.instagram.com/boulangerie_wm/" target="_blank" rel="noopener" aria-label="Voir la publication sur Instagram"><img src="${P + n}.jpg" alt="" loading="lazy"></a>`).join('');
   renderGame();
 }
 
@@ -177,13 +182,6 @@ function apply() {
   $('#demoTab').hidden = Q.get('demo') === '0';
   renderCatalog(); badge(); renderDemo(); route();
 }
-function bite() {
-  const s = $('#seuil'), o = s.dataset.open !== 'true';
-  s.dataset.open = o;
-  $('#legende').textContent = o ? 'C’est une pâtisserie.' : 'Ceci n’est pas une pomme.';
-  $('#suite').textContent = o ? 'Une coque brillante, une mousse, un cœur de fruits rouges. Comme tout ce que vous allez voir ici, elle est faite maison.' : 'Regardez bien. Puis vérifiez.';
-  const b = $('#bite'); b.textContent = o ? 'Refermer' : 'Croquer pour vérifier'; b.className = o ? 'btn o' : 'btn r';
-}
 function route() {
   const shop = location.hash === '#/boutique' && on('screen');
   $('#shop').hidden = !shop; $('#home').hidden = shop; $('footer').hidden = shop;
@@ -194,7 +192,6 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button,a'); if (!t) return;
   const d = t.dataset;
   if (d.add) add(d.add);
-  else if (t.id === 'bite') bite();
   else if (d.tuile) { if (tries.length < 3) { tries.push(+d.tuile); renderGame(); } }
   else if (t.id === 'rejouer') { tries = []; renderGame(); }
   else if (d.q) { const l = st.cart.find(x => x.id === d.q); if (+d.d > 0 && on('stock') && l.q >= left(ITEMS[l.id])) return toast(`Il n’en reste que ${left(ITEMS[l.id])} aujourd’hui.`); l.q += +d.d; if (l.q <= 0) st.cart = st.cart.filter(x => x !== l); save(); badge(); renderCart(); }
