@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0C0C0D">
+<title>Boulangerie W&amp;M · Saint-Michel-sur-Orge</title>
+<meta name="description" content="Pâtisseries en trompe-l’œil, flans, viennoiseries et coupes gourmandes à Saint-Michel-sur-Orge. Maquette de présentation.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preload" href="assets/fonts/bodoni-moda-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#creations">Aller aux créations</a>
+
+<header class="nav">
+  <a class="logo" href="#/" aria-label="Boulangerie W&amp;M, accueil"><img src="assets/logo-or.png" alt="" width="44" height="44"><span>Boulangerie <b>W&amp;M</b><small>Saint-Michel-sur-Orge</small></span></a>
+  <nav class="links" aria-label="Navigation principale">
+    <a href="#creations">Créations</a>
+    <a href="#retrait" data-need="ordering">Click &amp; collect</a>
+    <a href="#surcommande">Sur commande</a>
+    <a href="#infos">Infos</a>
+  </nav>
+  <button class="cartbtn" id="cartBtn" data-need="ordering" aria-label="Ouvrir le panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Panier <span class="n" id="cartN">0</span></button>
+  <a class="btn g sm" href="#infos" data-unless="ordering">Nous trouver</a>
+</header>
+
+<main id="home">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Boulangerie · Pâtisserie · Saint-Michel-sur-Orge</p>
+        <h1>L’art du <span class="nb">trompe-l’œil,</span> <em class="nb">à croquer.</em></h1>
+        <p class="lead">Des fruits plus vrais que nature, des flans, des viennoiseries garnies et des coupes gourmandes. Les créations que vous avez vues en vidéo vous attendent en vitrine.</p>
+        <div class="ctas">
+          <a class="btn g" href="#creations" data-need="ordering">Commander en click &amp; collect</a>
+          <a class="btn g" href="#creations" data-unless="ordering">Voir les créations</a>
+          <a class="btn o" href="#surcommande">Gâteau sur commande</a>
+        </div>
+        <ul class="hero-info">
+          <li><span class="dot" id="dot"></span><span id="status">Ouvert</span></li>
+          <li>1 rue de Sainte-Geneviève</li>
+          <li>Des millions de vues sur Instagram et TikTok</li>
+        </ul>
+      </div>
+      <div class="collage" aria-hidden="true">
+        <figure class="c1"><img src="assets/photos/pomme.jpg" alt=""></figure>
+        <figure class="c2"><img src="assets/photos/plateau.jpg" alt=""></figure>
+        <figure class="c3"><img src="assets/photos/enseigne.jpg" alt=""></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts">
+    <div class="wrap facts3">
+      <div><b>Dès 6 h</b><span>Du lundi au samedi, la vitrine se remplit avant vous.</span></div>
+      <div data-need="ordering"><b>Sans attente</b><span>Commandez en ligne, passez au créneau choisi, repartez.</span></div>
+      <div data-unless="ordering"><b>En vitrine</b><span>Toutes les créations du jour vous attendent en boutique.</span></div>
+      <div><b>Sur commande</b><span>Gâteaux, pièces et coffrets pour vos grandes occasions.</span></div>
+    </div>
+  </section>
+
+  <section class="sign">
+    <div class="wrap">
+      <div class="sh"><div><p class="eyebrow">La signature de la maison</p><h2>Les trompe-l’œil</h2></div><a class="more" href="#creations">Toute la collection</a></div>
+      <div class="feat" id="featured"></div>
+    </div>
+  </section>
+
+  <section class="drops" data-need="drops">
+    <div class="wrap drops-grid">
+      <img src="assets/photos/noel.jpg" alt="Vitrine de la collection de Noël" loading="lazy">
+      <div>
+        <p class="eyebrow">Édition limitée</p>
+        <h2>La collection de Noël est en vitrine</h2>
+        <p>Les créations de saison partent vite. Laissez votre numéro, on vous prévient dès qu’une nouveauté sort.</p>
+        <form class="inline" id="alertForm"><label class="sr" for="alertTel">Votre numéro de téléphone</label><input id="alertTel" type="tel" placeholder="Votre numéro" required><button class="btn g">Me prévenir</button></form>
+      </div>
+    </div>
+  </section>
+
+  <section class="carte" id="creations">
+    <div class="wrap">
+      <div class="sh"><div><p class="eyebrow">La vitrine du jour</p><h2>Nos créations</h2></div><p class="demo-note">Noms et prix de démonstration</p></div>
+      <div class="chips" id="chips" role="tablist" aria-label="Catégories"></div>
+      <div id="catalog"></div>
+    </div>
+  </section>
+
+  <section class="how" id="retrait" data-need="ordering">
+    <div class="wrap how-grid">
+      <img src="assets/photos/devanture.jpg" alt="La devanture de la Boulangerie W&amp;M" loading="lazy">
+      <div>
+        <p class="eyebrow">Click &amp; collect</p>
+        <h2>Commandez, on vous le met de côté</h2>
+        <ol class="steps">
+          <li><b>1. Choisissez</b><span>Composez votre commande parmi les créations du jour.</span></li>
+          <li><b>2. Réservez votre créneau</b><span>Le jour et l’heure qui vous arrangent, dès aujourd’hui.</span></li>
+          <li><b>3. Retirez sans attendre</b><span>Votre commande est prête à votre nom, pas besoin de faire la queue.</span></li>
+        </ol>
+        <a class="btn g" href="#creations">Je commande</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="custom" id="surcommande">
+    <div class="wrap custom-grid">
+      <div>
+        <p class="eyebrow">Anniversaires, fêtes, entreprises</p>
+        <h2>Vos gâteaux sur commande</h2>
+        <p data-need="preorder">Choisissez la date de retrait, le nombre de parts, et réservez en ligne. On s’occupe du reste.</p>
+        <p data-unless="preorder">Décrivez-nous votre envie, on vous rappelle pour en parler.</p>
+        <div class="duo"><img src="assets/photos/roses-enseigne.jpg" alt="Gâteaux en forme de rose devant l’enseigne W&amp;M" loading="lazy"><img src="assets/photos/boites.jpg" alt="Coffrets W&amp;M" loading="lazy"></div>
+      </div>
+      <form class="panel" id="customForm">
+        <h3 data-need="preorder">Précommander</h3><h3 data-unless="preorder">Faire une demande</h3>
+        <label>Votre envie<select name="type"><option>Gâteau d’anniversaire</option><option>Pièce en trompe-l’œil</option><option>Assortiment pour un événement</option><option>Coffret à offrir</option></select></label>
+        <div class="two"><label>Nombre de parts<select name="parts"><option>6</option><option>8</option><option>10</option><option>12</option><option>20 et plus</option></select></label>
+        <label data-need="preorder">Date de retrait<input name="date" type="date"></label></div>
+        <div class="two"><label>Votre nom<input name="nom" required autocomplete="name"></label><label>Téléphone<input name="tel" type="tel" required autocomplete="tel"></label></div>
+        <label>Un mot pour nous<textarea name="msg" rows="3" placeholder="Parfums, prénom à inscrire, allergies…"></textarea></label>
+        <button class="btn g" data-need="preorder">Réserver ma commande</button><button class="btn g" data-unless="preorder">Envoyer ma demande</button>
+        <p class="note">Maquette : aucune demande n’est réellement envoyée.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="social" id="reseaux">
+    <div class="wrap">
+      <div class="sh"><div><p class="eyebrow">@boulangerie_wm</p><h2>Vu sur Instagram et TikTok</h2></div><a class="more" href="https://www.instagram.com/boulangerie_wm/" target="_blank" rel="noopener">Suivre la maison</a></div>
+      <div class="reels" id="reels"></div>
+    </div>
+  </section>
+
+  <section class="infos" id="infos">
+    <div class="wrap infos-grid">
+      <div>
+        <p class="eyebrow">Nous trouver</p>
+        <h2>1 rue de Sainte-Geneviève<br>91240 Saint-Michel-sur-Orge</h2>
+        <table class="hours"><caption class="sr">Horaires d’ouverture</caption>
+          <tr><th scope="row">Lundi au samedi</th><td>6 h 00 à 20 h 30</td></tr>
+          <tr><th scope="row">Dimanche</th><td>Fermé</td></tr>
+        </table>
+        <div class="ctas">
+          <a class="btn g" href="https://www.google.com/maps/search/?api=1&amp;query=Boulangerie+W%26M+1+rue+de+Sainte-Genevi%C3%A8ve+91240+Saint-Michel-sur-Orge" target="_blank" rel="noopener">Itinéraire</a>
+          <button class="btn o" id="callBtn">Appeler</button>
+        </div>
+        <p class="note">Horaires et téléphone à confirmer avec vous.</p>
+      </div>
+      <img src="assets/photos/vitrine.jpg" alt="La vitrine des trompe-l’œil" loading="lazy">
+    </div>
+  </section>
+</main>
+
+<main id="shop" hidden>
+  <div class="wrap">
+    <div class="sh"><div><p class="eyebrow">Espace boutique</p><h2>Les commandes du jour</h2></div><a class="more" href="#/">Retour au site</a></div>
+    <div class="tabs" id="shopTabs"></div>
+    <div id="shopBody"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap fcols">
+    <div><img src="assets/logo-or.png" alt="" width="64" height="64"><p>Boulangerie W&amp;M<br>1 rue de Sainte-Geneviève, 91240 Saint-Michel-sur-Orge</p></div>
+    <div><h4>La maison</h4><a href="#creations">Créations</a><a href="#surcommande">Sur commande</a><a href="#infos">Horaires et accès</a></div>
+    <div><h4>Suivez-nous</h4><a href="https://www.instagram.com/boulangerie_wm/" target="_blank" rel="noopener">Instagram</a><a href="#reseaux">TikTok</a></div>
+  </div>
+  <p class="fdemo wrap">Maquette de présentation réalisée par <a href="https://magar-developpement.fr" target="_blank" rel="noopener">Magar Développement</a>. Commandes et paiements simulés, noms et prix à valider.</p>
+</footer>
+
+<div class="mbar" data-need="ordering"><button class="btn g" id="mbarBtn"><span id="mbarL">Commander</span> <span id="mbarN"></span></button></div>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="cart" aria-label="Votre panier">
+  <div class="dh"><h2>Votre commande</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
+  <div class="db" id="cartBody"></div>
+  <div class="df" id="cartFoot"></div>
+</aside>
+
+<button class="demo-tab" id="demoTab" aria-label="Ouvrir le panneau du devis">Devis · <span id="demoPlan"></span></button>
+<aside class="drawer left" id="demo" aria-label="Formule et fonctionnalités">
+  <div class="dh"><h2>Le devis</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
+  <div class="db" id="demoBody"></div>
+  <div class="df" id="demoFoot"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
