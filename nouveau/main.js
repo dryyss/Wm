@@ -212,7 +212,7 @@
   const gammes = [...piste.children];
   let course = 0, natif = false;
   const mesurerPieces = () => {
-    natif = calme || !fin || innerWidth < 900;
+    natif = calme;
     pieces.classList.toggle('natif', natif);
     $('.glisse', piste).firstChild.textContent = natif ? 'Faites glisser ' : 'Continuez de défiler ';
     if (natif) { pieces.style.height = ''; piste.style.transform = ''; return; }
@@ -318,10 +318,13 @@
   const cadre = $('#heroCadre'), sats = $$('.hero-sat'), hero = $('.hero');
   const glisses = $$('[data-glisse]'), eventail = $('#eventail'), tete = $('#tete');
   const pileEl = $('#heroPile'), contour = $('.hero-titre .contour');
+  const lignes = $$('li', index); let ligneCentre = null;
   let dernierY = scrollY, vitesse = 0, teteCachee = false, dernierT = 0;
 
   const mesurer = () => { mesurerBande(); mesurerPieces(); };
-  addEventListener('resize', mesurer);
+  // au doigt, la barre d'adresse change la hauteur en défilant : on ne remesure que si la largeur change
+  let largeur = innerWidth;
+  addEventListener('resize', () => { if (fin || innerWidth !== largeur) { largeur = innerWidth; mesurer(); } });
   addEventListener('load', mesurer);
   document.fonts && document.fonts.ready.then(mesurer);
   mesurer();
@@ -385,6 +388,14 @@
     if (y < innerHeight) {
       const rc = pileEl.getBoundingClientRect(), rl = contour.getBoundingClientRect();
       contour.style.clipPath = `inset(${Math.max(0, rc.top - rl.top)}px ${Math.max(0, rl.right - rc.right)}px ${Math.max(0, rl.bottom - rc.bottom)}px ${Math.max(0, rc.left - rl.left)}px)`;
+    }
+    if (!fin && !calme) {
+      const ri = index.getBoundingClientRect();
+      if (ri.bottom > 0 && ri.top < innerHeight) {
+        let proche = null, dmin = 1e9;
+        for (const li of lignes) { const r = li.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight * .5); if (d < dmin) { dmin = d; proche = li; } }
+        if (proche !== ligneCentre) { ligneCentre && ligneCentre.classList.remove('centre'); proche.classList.add('centre'); ligneCentre = proche; }
+      }
     }
     majManifeste();
     majPieces();

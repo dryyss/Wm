@@ -359,6 +359,21 @@ body.is-loading .hero .note{opacity:0}
   .pied-haut p:last-child{text-align:left}
 }
 
+/* Au doigt : la ligne au centre de l'écran prend le rôle du survol */
+@media (hover:none) and (prefers-reduced-motion:no-preference){
+  .index li{opacity:.32}
+  .index li.centre{opacity:1}
+  .index h3,.index img{transition:transform .7s var(--doux)}
+  .index li.centre h3{transform:translateX(.7rem)}
+  .index li.centre img{transform:scale(1.18) rotate(-3deg)}
+}
+@media (max-width:700px){
+  .piece{width:min(66vw,300px)}
+  .piece figure{max-height:52svh}
+  .pieces-piste{gap:2.2rem}
+  .pieces-fin{width:82vw}
+}
+
 /* Galerie horizontale : défilement natif au doigt quand l'épinglage est désactivé */
 .pieces.natif{height:auto!important}
 .pieces.natif .pieces-fixe{position:relative;height:auto;padding:clamp(2rem,5vw,4rem) 0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:var(--marge);scrollbar-width:none;-webkit-overflow-scrolling:touch}

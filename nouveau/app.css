@@ -1,0 +1,118 @@
+/* Boulangerie W&M — socle commun des pages boutique, compte et admin.
+   Même langage que la vitrine : Bricolage Grotesque en titres, Jost en texte, angles droits, aplats de couleur des fruits.
+   Chaque page ajoute ses propres règles dans SA feuille (boutique.css, compte.css, admin.css) sans modifier celle-ci. */
+@font-face{font-family:"Bricolage Grotesque";src:url(assets/fonts/bricolage-grotesque-latin-variable.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Jost;src:url(assets/fonts/jost-latin-300-normal.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:Jost;src:url(assets/fonts/jost-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Jost;src:url(assets/fonts/jost-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Playwrite;src:url(assets/fonts/playwrite-fr-moderne-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+
+:root{
+  --nuit:#14120f; --ivoire:#f2eee5; --papier:#fbf9f4; --or:#c6a15b; --or-clair:#e8cc8c;
+  --rouge:#c9142a; --mangue:#f2a30f; --citron:#f4d21f; --framboise:#d81b5a; --pistache:#b9cf7a; --peche:#f39a6b;
+  --ok:#1f7a45; --alerte:#b3261e;
+  --fond:var(--ivoire); --encre:#17140f;
+  --trait:color-mix(in srgb,var(--encre) 18%,transparent);
+  --sourd:color-mix(in srgb,var(--encre) 66%,transparent);
+  --titre:"Bricolage Grotesque",Arial,sans-serif;
+  --texte:Jost,"Century Gothic",system-ui,sans-serif;
+  --main:Playwrite,cursive;
+  --marge:clamp(1.1rem,3.2vw,3rem);
+  --doux:cubic-bezier(.16,1,.3,1); --net:cubic-bezier(.76,0,.24,1);
+  --tete-h:68px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 1rem/1.55 var(--texte);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+::selection{background:var(--or);color:var(--nuit)}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* En-tête (identique à la vitrine) */
+.tete{position:sticky;top:0;z-index:50;min-height:var(--tete-h);display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding:.78rem var(--marge);background:#12110f;color:var(--ivoire);border-bottom:1px solid #73603d;font:500 .72rem/1 var(--texte);letter-spacing:.18em;text-transform:uppercase}
+.marque{display:flex;align-items:center;gap:.9rem}
+.marque img{width:42px;height:42px}
+.marque span,.tete a:hover{color:var(--or-clair)}
+.menu{display:flex;align-items:center;gap:clamp(1rem,2.4vw,2.4rem)}
+.menu a,.menu button{position:relative;padding:.9rem 0;background:none;border:0;letter-spacing:inherit;text-transform:inherit;font:inherit}
+.menu [aria-current="page"]{color:var(--or-clair)}
+.menu .compte-nb{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;margin-left:.4em;padding:0 .35em;background:var(--or);color:var(--nuit);font-weight:500;letter-spacing:0}
+@media (max-width:760px){.marque span{display:none}.menu{gap:1rem;font-size:.66rem;letter-spacing:.1em}}
+
+/* Typographie */
+.repere{font:500 .72rem/1 var(--texte);letter-spacing:.22em;text-transform:uppercase;color:var(--sourd)}
+.t1{font:560 clamp(2.8rem,8.5vw,8.5rem)/.9 var(--titre);letter-spacing:-.045em}
+.t2{font:540 clamp(1.9rem,4.2vw,3.6rem)/1 var(--titre);letter-spacing:-.035em}
+.t3{font:520 clamp(1.25rem,1.8vw,1.6rem)/1.15 var(--titre);letter-spacing:-.02em}
+.note-main{font:400 1rem/1.5 var(--main);rotate:-4deg;display:inline-block}
+.sourd{color:var(--sourd)}
+.prix{font:520 1.1rem/1 var(--titre);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Boutons : angles droits, remplissage qui monte */
+.bouton{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:48px;padding:.95rem 1.7rem;border:1px solid var(--encre);background:none;font:500 .78rem/1 var(--texte);letter-spacing:.16em;text-transform:uppercase;overflow:hidden;isolation:isolate;transition:color .45s var(--doux),border-color .45s}
+.bouton::before{content:"";position:absolute;inset:-1px;background:var(--encre);transform:translateY(102%);transition:transform .55s var(--doux);z-index:-1}
+.bouton:hover:not(:disabled)::before,.bouton:focus-visible::before{transform:none}
+.bouton:hover:not(:disabled),.bouton:focus-visible{color:var(--fond)}
+.bouton.plein{background:var(--encre);color:var(--fond)}
+.bouton.plein::before{background:var(--or)}
+.bouton.plein:hover:not(:disabled),.bouton.plein:focus-visible{color:var(--nuit);border-color:var(--or)}
+.bouton.petit{min-height:40px;padding:.6rem 1rem;font-size:.7rem}
+.bouton.danger{border-color:var(--alerte);color:var(--alerte)}
+.bouton.danger::before{background:var(--alerte)}
+.bouton.danger:hover:not(:disabled){color:#fff}
+.bouton:disabled{opacity:.45;cursor:not-allowed}
+.lien{background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:.12em;transition:background-size .45s var(--doux);border:0;background-color:transparent}
+.lien:hover{background-size:0 1px;background-position:100% 100%}
+
+/* Formulaires : libellé toujours visible, erreur sous le champ */
+.champ{display:grid;gap:.4rem}
+.champ label,.champ .libelle{font:500 .72rem/1.2 var(--texte);letter-spacing:.14em;text-transform:uppercase}
+.champ input,.champ select,.champ textarea{width:100%;min-height:48px;padding:.75rem .9rem;border:1px solid var(--trait);border-radius:0;background:var(--papier);transition:border-color .25s,box-shadow .25s}
+.champ input:hover,.champ select:hover,.champ textarea:hover{border-color:var(--sourd)}
+.champ input:focus,.champ select:focus,.champ textarea:focus{outline:0;border-color:var(--encre);box-shadow:0 0 0 3px color-mix(in srgb,var(--or) 45%,transparent)}
+.champ .aide{font-size:.85rem;color:var(--sourd)}
+.champ .erreur{font-size:.88rem;color:var(--alerte)}
+.champ.invalide input,.champ.invalide select{border-color:var(--alerte)}
+.grille-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:560px){.grille-2{grid-template-columns:1fr}}
+
+/* Étiquettes d'état de commande */
+.etiquette{display:inline-flex;align-items:center;gap:.45em;padding:.35rem .6rem;font:500 .68rem/1 var(--texte);letter-spacing:.14em;text-transform:uppercase;border:1px solid currentColor;white-space:nowrap}
+.etiquette::before{content:"";width:.5em;height:.5em;background:currentColor;border-radius:50%}
+.etiquette.recue{color:#7a5a00;background:#fff3c4}
+.etiquette.preparation{color:#8a3d00;background:#ffe0c2}
+.etiquette.prete{color:#14532d;background:#d3f0dc}
+.etiquette.retiree{color:var(--sourd);background:transparent}
+.etiquette.annulee{color:var(--alerte);background:#fde3e0}
+
+/* Surfaces */
+.carte{background:var(--papier);border:1px solid var(--trait);padding:clamp(1rem,2vw,1.6rem)}
+.filet{border:0;border-top:1px solid var(--trait);margin:0}
+.vide{display:grid;justify-items:start;gap:1rem;padding:clamp(2rem,6vw,4rem) 0;max-width:34rem}
+
+/* Message bref en bas d'écran : <div class="toast" role="status"> */
+.toast{position:fixed;left:50%;bottom:1.4rem;z-index:90;translate:-50% 140%;max-width:min(92vw,30rem);padding:.9rem 1.2rem;background:var(--nuit);color:var(--ivoire);border-left:4px solid var(--or);font-size:.95rem;transition:translate .5s var(--doux)}
+.toast.vu{translate:-50% 0}
+.toast.erreur{border-left-color:var(--alerte)}
+
+/* Apparition au défilement : ajouter data-voir, le script de la page pose .vu */
+[data-voir]{opacity:0;transform:translateY(1.6rem);transition:opacity .9s var(--doux),transform .9s var(--doux)}
+[data-voir].vu{opacity:1;transform:none}
+
+/* Bandeau de démonstration */
+.demo{padding:.55rem var(--marge);background:var(--citron);color:var(--nuit);font-size:.85rem;text-align:center}
+
+.pied-app{margin-top:clamp(4rem,9vw,8rem);padding:1.6rem var(--marge);border-top:1px solid var(--trait);display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;font-size:.85rem;color:var(--sourd)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  [data-voir]{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
