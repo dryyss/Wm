@@ -7,6 +7,8 @@
   const borne = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const mix = (a, b, t) => a + (b - a) * t;
   const body = document.body;
+  // hauteur d'écran de référence : figée au doigt, pour que le repli de la barre d'adresse ne fasse rien sauter
+  let VH = innerHeight;
 
   /* ---------- Défilement adouci ---------- */
   let lenis = null;
@@ -70,7 +72,7 @@
   function arreterHero() { clearInterval(minuterie); minuterie = null; }
   function lancerHero() {
     if (calme || enPause || minuterie !== null || document.hidden) return;
-    minuterie = setInterval(() => { if ($('.hero').getBoundingClientRect().bottom > innerHeight*.25) suivante(); }, 6800);
+    minuterie = setInterval(() => { if ($('.hero').getBoundingClientRect().bottom > VH*.25) suivante(); }, 6800);
   }
   function reglerLecture(stop) {
     enPause = stop;
@@ -107,7 +109,7 @@
     const ouvert = !dimanche && heure >= 6 && heure < 21;
     const pastille = $('#pastille'), etat = $('#etat'), vivant = $('#vivant');
     pastille.className = ouvert ? 'ouvert' : 'ferme';
-    void 0;
+    $('#etatCourt').textContent = ouvert ? 'Ouvert' : 'Fermé';
     etat.textContent = ouvert ? 'Ouvert jusqu’à 21 h' : (dimanche || (jour.startsWith('sam') && heure >= 21) ? 'Fermé · retour lundi 6 h' : 'Fermé · ouvre à 6 h');
     vivant.textContent = ouvert ? 'Ouvert en ce moment' : 'Fermé pour l’instant';
     vivant.classList.toggle('ouvert', ouvert);
@@ -135,7 +137,7 @@
   }
 
   /* ---------- Couleurs : chaque section a son fond, le héro et la galerie prennent celle du fruit affiché ---------- */
-  const TONS = { nuit: ['#14120f', '#f2eee5'], jour: ['#f2eee5', '#17140f'] };
+  const TONS = { nuit: ['#14120f', '#f2eee5'], jour: ['#f2eee5', '#17140f'], pistache: ['#b9cf7a', '#14120f'], mangue: ['#f2a30f', '#14120f'] };
   const themes = $$('[data-theme]');
   let tonActuel = '', zoneActuelle = '';
   const melanger = (a,b,p) => {
@@ -163,13 +165,20 @@
     return TONS.jour;
   };
   const majTheme = () => {
-    const milieu = innerHeight * 0.55;
-    let t = 'nuit';
+    const milieu = VH * 0.55;
+    // hors de toute section (pied de page), on garde le ton de la dernière traversée
+    let t = zoneActuelle || 'nuit';
     for (const s of themes) { const r = s.getBoundingClientRect(); if (r.top <= milieu && r.bottom > milieu) { t = s.dataset.theme; break; } }
     let ton = TONS[t];
     if (t === 'hero') ton = [pile[rang].dataset.c, pile[rang].dataset.e];
     else if (t === 'pieces') ton = gamme();
+    else if (t === 'vitrine') { const l = ligneActive || lignes[0]; ton = [l.dataset.c, l.dataset.e]; }
     body.classList.toggle('suit-galerie',t==='pieces' && zoneActuelle==='pieces');
+    if (t !== zoneActuelle) {
+      body.classList.toggle('suit-vitrine', t === 'vitrine');
+      // sur les aplats francs, le texte secondaire reprend l'encre pleine (contraste AA)
+      body.classList.toggle('ton-vif', t === 'vitrine' || t === 'pistache' || t === 'mangue');
+    }
     zoneActuelle=t;
     const cle = ton.join();
     if (cle === tonActuel) return;
@@ -193,7 +202,7 @@
   });
   const majManifeste = () => {
     const r = manifeste.getBoundingClientRect();
-    const p = borne((innerHeight * 0.82 - r.top) / (r.height + innerHeight * 0.3));
+    const p = borne((VH * 0.82 - r.top) / (r.height + VH * 0.3));
     const n = Math.round(p * morceaux.length);
     morceaux.forEach((m, i) => m.classList.toggle('lu', calme || i < n));
   };
@@ -209,20 +218,23 @@
   /* ---------- Galerie horizontale ---------- */
   const pieces = $('#pieces'), piste = $('#piecesPiste'), fond = $('#piecesFond');
   const cartes = $$('.piece', piste), barre = $('#piecesBarre'), pNum = $('#piecesNum');
+  const tirages = cartes.map(c => $('img', c)), fixe = $('.pieces-fixe');
   const gammes = [...piste.children];
-  let course = 0, natif = false;
+  let course = 0, natif = false, palier = 0;
   const mesurerPieces = () => {
     natif = calme;
     pieces.classList.toggle('natif', natif);
     $('.glisse', piste).firstChild.textContent = natif ? 'Faites glisser ' : 'Continuez de défiler ';
     if (natif) { pieces.style.height = ''; piste.style.transform = ''; return; }
     course = Math.max(0, piste.scrollWidth - innerWidth);
-    pieces.style.height = `${course + innerHeight}px`;
+    // sur téléphone, l'intro reste posée un instant une fois la galerie épinglée, avant que la piste ne parte
+    palier = innerWidth <= 700 ? Math.round(innerHeight * .32) : 0;
+    pieces.style.height = `${course + palier + innerHeight}px`;
   };
   const majPieces = () => {
     if (natif) return;
     const r = pieces.getBoundingClientRect();
-    const p = borne(-r.top / course);
+    const p = borne((-r.top - palier) / course);
     const x = -p * course;
     piste.style.transform = `translate3d(${x}px,0,0)`;
     fond.style.transform = `translate3d(${-p * 38}vw,0,0)`;
@@ -232,62 +244,93 @@
     cartes.forEach((c, i) => {
       const cx = c.offsetLeft + c.offsetWidth / 2 + x;
       const d = (cx - centre) / innerWidth;
-      if (Math.abs(d) < 1.2) c.firstElementChild.firstElementChild.style.transform = `translate3d(${d * -9}%,0,0)`;
+      if (Math.abs(d) < 1.2) tirages[i].style.transform = `translate3d(${d * -9}%,0,0)`;
       if (Math.abs(d) < dmin) { dmin = Math.abs(d); proche = i; }
     });
     const txt = String(proche + 1).padStart(2, '0');
     if (pNum.textContent !== txt) pNum.textContent = txt;
   };
 
+  // au clavier, la fiche qui prend le focus est ramenée au centre de la galerie épinglée
+  fixe.addEventListener('scroll', () => { if (!natif && fixe.scrollLeft) fixe.scrollLeft = 0; });
+  piste.addEventListener('focusin', e => {
+    const c = e.target.closest('.piece');
+    if (!c || natif || !e.target.matches(':focus-visible')) return;
+    fixe.scrollLeft = 0;
+    const cible = pieces.offsetTop + palier + borne(c.offsetLeft + c.offsetWidth / 2 - innerWidth / 2, 0, course);
+    lenis ? lenis.scrollTo(cible, { immediate: true }) : scrollTo({ top: cible, behavior: 'auto' });
+  });
+
   /* ---------- Comparateur de découpe ---------- */
-  const compar = $('#compar'), plage = $('#comparPlage');
+  const compar = $('#compar'), plage = $('#comparPlage'), poignee = $('.compar-trait b', compar);
+  let joue = false, comparL = 0, coupeV = 100, coupePose = -1;
   const poser = v => {
-    const w = compar.offsetWidth, x = w * v / 100, m = 34;
+    const w = comparL || compar.offsetWidth, x = w * v / 100, m = 34;
     compar.style.setProperty('--p', `${v}%`);
-    compar.querySelector('.compar-trait b').style.left = `${Math.min(w - m, Math.max(m, x)) - x}px`;
+    poignee.style.left = `${Math.min(w - m, Math.max(m, x)) - x}px`;
   };
   plage.addEventListener('input', () => { joue = true; poser(plage.value); });
-  let joue = false;
-  new IntersectionObserver((es, o) => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    o.disconnect();
-    if (calme) { plage.value = 50; poser(50); return; }
-    const t0 = performance.now();
-    const pas = t => {
-      if (joue) return;
-      const p = borne((t - t0 - 350) / 1700), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-      const v = mix(100, 46, e);
-      plage.value = v; poser(v);
-      p < 1 && requestAnimationFrame(pas);
-    };
-    requestAnimationFrame(pas);
-  }), { threshold: 0.55 }).observe(compar);
+  if (calme) { plage.value = 50; }
+  // tant que personne n'a touché au trait, c'est le défilement qui ouvre la pomme
+  const majCoupe = y => {
+    if (joue) return;
+    const c = (scene.compar - y) / VH;
+    if (c < -.7 || c > 1.7) return;
+    const p = borne((.82 - c) / .52), cible = mix(100, 40, p * p * (3 - 2 * p));
+    coupeV = lenis ? cible : mix(coupeV, cible, .2);
+    if (Math.abs(coupeV - coupePose) < .04) return;
+    coupePose = coupeV; plage.value = coupeV; poser(coupeV);
+  };
 
-  /* ---------- Index : aperçu qui suit le curseur ---------- */
+  /* ---------- Vitrine : la ligne au centre de l'écran est active, sa photo et sa couleur suivent ---------- */
   const apercu = $('#apercu'), apercuPile = $('#apercuPile'), index = $('#index');
-  const ap = { x: 0, y: 0, tx: 0, ty: 0, r: 0 };
-  if (fin && !calme) {
-    const vues = {};
-    $$('li', index).forEach(li => {
-      const im = new Image(); im.src = `assets/photos/${li.dataset.img}.jpg`; im.alt = '';
-      apercuPile.append(im); vues[li.dataset.img] = im;
-      li.addEventListener('mouseenter', () => {
-        $$('img', apercuPile).forEach(i => { i.classList.remove('on'); i.style.zIndex = 1; });
-        im.style.zIndex = 2; im.classList.add('on');
-      });
-    });
-    index.addEventListener('mouseenter', () => apercu.classList.add('actif'));
-    index.addEventListener('mouseleave', () => apercu.classList.remove('actif'));
+  const lignes = $$('li', index), vues = new Map();
+  const large = matchMedia('(min-width:1001px)');
+  let ligneActive = null, survol = null, centres = [];
+  const montrer = li => {
+    let vue = vues.get(li);
+    const avant = $('img.on', apercuPile);
+    if (!vue) { vue = new Image(); vue.alt = ''; vue.src = $('img', li).getAttribute('src'); apercuPile.append(vue); vues.set(li, vue); }
+    if (vue === avant) return;
+    vues.forEach(i => { i.classList.remove('sous', 'on'); i.style.zIndex = 0; });
+    if (avant) { avant.classList.add('sous'); avant.style.zIndex = 1; }
+    vue.dataset.sens = avant && lignes.indexOf(li) < +avant.dataset.rang ? 'haut' : 'bas';
+    vue.dataset.rang = lignes.indexOf(li);
+    vue.style.zIndex = 2;
+    void vue.offsetWidth;
+    vue.classList.add('on');
+  };
+  const activer = li => {
+    if (!li) return;
+    if (li !== ligneActive) {
+      ligneActive && ligneActive.classList.remove('centre');
+      li.classList.add('centre'); ligneActive = li;
+    }
+    if (large.matches && vues.get(li) !== $('img.on', apercuPile)) montrer(li);
+  };
+  if (fin) {
+    lignes.forEach(li => li.addEventListener('mouseenter', () => { survol = li; }));
+    index.addEventListener('mouseleave', () => { survol = null; });
   }
+  const majLignes = y => {
+    const haut = scene.index - y;
+    if (haut > VH * 1.2 || haut + scene.indexH < -VH * .2) return;
+    let proche = survol;
+    if (!proche) {
+      const mi = y + VH * .5; let dmin = 1e9;
+      centres.forEach((c, i) => { const d = Math.abs(c - mi); if (d < dmin) { dmin = d; proche = lignes[i]; } });
+    }
+    activer(proche);
+  };
 
   /* ---------- Curseur, aimants, parallaxe à la souris ---------- */
   const curseur = $('#curseur'), bulle = curseur.firstElementChild;
   const souris = { x: innerWidth / 2, y: innerHeight / 2, cx: innerWidth / 2, cy: innerHeight / 2, nx: 0, ny: 0, lx: 0, ly: 0 };
+  const ap = { r: 0, y: 0 };
   if (fin) {
     addEventListener('pointermove', e => {
       souris.x = e.clientX; souris.y = e.clientY;
       souris.nx = e.clientX / innerWidth - .5; souris.ny = e.clientY / innerHeight - .5;
-      ap.tx = e.clientX; ap.ty = e.clientY;
       curseur.classList.remove('dehors');
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => curseur.classList.add('dehors'));
@@ -296,6 +339,7 @@
       curseur.classList.remove('lien', 'mot'); bulle.textContent = '';
       if (!z) return;
       if (z.id === 'compar') { curseur.classList.add('mot'); bulle.textContent = 'Glisser'; }
+      else if (z.matches('.piece a')) { curseur.classList.add('mot'); bulle.textContent = 'Voir'; }
       else if (z.matches('.pieces-fixe')) { if (!natif) { curseur.classList.add('mot'); bulle.textContent = 'Défiler'; } }
       else curseur.classList.add('lien');
     });
@@ -318,16 +362,70 @@
   const cadre = $('#heroCadre'), sats = $$('.hero-sat'), hero = $('.hero');
   const glisses = $$('[data-glisse]'), eventail = $('#eventail'), tete = $('#tete');
   const pileEl = $('#heroPile'), contour = $('.hero-titre .contour');
-  const lignes = $$('li', index); let ligneCentre = null;
+  const aplat = $('.apercu-aplat');
   let dernierY = scrollY, vitesse = 0, teteCachee = false, dernierT = 0;
 
-  const mesurer = () => { mesurerBande(); mesurerPieces(); };
-  // au doigt, la barre d'adresse change la hauteur en défilant : on ne remesure que si la largeur change
+  // Calques au défilement : data-para="x,y,r[,b]" (x en vw, y en part d'écran, r en degrés, par unité de progression ;
+  // b = progression comptée depuis la fin de page). data-para-m remplace ces valeurs sous 1000 px.
+  // Les positions sont mesurées une fois (hors transformations), la boucle ne lit plus que scrollY.
+  const etroit = matchMedia('(max-width:1000px)');
+  const paras = calme ? [] : $$('[data-para],[data-para-m]').map(el => ({ el, d: null }));
+  const scene = { compar: 0, index: 0, indexH: 0, ev: 0, evH: 0, page: 0 };
+  const ev = { o: -1, t: 0 };
+  const hautDoc = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
+  const mesurerScenes = () => {
+    scene.page = document.documentElement.scrollHeight;
+    paras.forEach(p => {
+      const brut = (etroit.matches && p.el.dataset.paraM) || p.el.dataset.para || '';
+      const [x = 0, y = 0, r = 0, b] = brut.split(',');
+      p.x = +x; p.y = +y; p.r = +r; p.fin = b === 'b';
+      p.actif = !!brut && p.el.offsetParent !== null;
+      if (!p.actif) { p.el.style.translate = ''; p.el.style.rotate = ''; p.d = null; return; }
+      p.h = p.el.offsetHeight; p.c = hautDoc(p.el) + p.h / 2;
+    });
+    comparL = compar.offsetWidth; scene.compar = hautDoc(compar) + compar.offsetHeight / 2;
+    poser(+plage.value); coupePose = -1;
+    scene.index = hautDoc(index); scene.indexH = index.offsetHeight;
+    centres = lignes.map(li => hautDoc(li) + li.offsetHeight / 2);
+    scene.ev = hautDoc(eventail); scene.evH = eventail.offsetHeight;
+  };
+  const majParas = y => {
+    const mi = y + VH / 2, vw = largeur / 100;
+    for (const p of paras) {
+      if (!p.actif) continue;
+      let d;
+      if (p.fin) d = borne((scene.page - y - VH) / VH - .08);
+      else {
+        d = (p.c - mi) / VH;
+        const lim = .8 + p.h / (2 * VH);
+        if (d > lim || d < -lim) { p.d = null; continue; }
+      }
+      // sans Lenis (au doigt), on lisse la valeur pour que le calque flotte au lieu de trembler
+      p.d = p.d === null || lenis ? d : mix(p.d, d, .18);
+      if (p.x || p.y) p.el.style.translate = `${(p.x * p.d * vw).toFixed(1)}px ${(p.y * p.d * VH).toFixed(1)}px`;
+      if (p.r) p.el.style.rotate = `${(p.r * p.d).toFixed(2)}deg`;
+    }
+  };
+  const majEventail = y => {
+    const haut = scene.ev - y;
+    if (haut > VH * 1.3 || haut + scene.evH < -VH * .3) return;
+    const o = borne((VH * .98 - haut) / (VH * .78), 0, 1.12), t = borne((haut + scene.evH / 2 - VH / 2) / VH, -1, 1);
+    const prem = ev.o < 0;
+    ev.o = prem || lenis ? o : mix(ev.o, o, .18); ev.t = prem || lenis ? t : mix(ev.t, t, .18);
+    eventail.style.setProperty('--o', ev.o.toFixed(3));
+    eventail.style.setProperty('--t', ev.t.toFixed(3));
+  };
+
   let largeur = innerWidth;
-  addEventListener('resize', () => { if (fin || innerWidth !== largeur) { largeur = innerWidth; mesurer(); } });
+  const mesurer = () => { VH = innerHeight; largeur = innerWidth; mesurerBande(); mesurerPieces(); mesurerScenes(); };
+  // au doigt, la barre d'adresse change la hauteur en défilant : on ne remesure que si la largeur change
+  addEventListener('resize', () => { if (fin || innerWidth !== largeur) mesurer(); });
   addEventListener('load', mesurer);
   document.fonts && document.fonts.ready.then(mesurer);
   mesurer();
+  // si la hauteur de la page bouge (image tardive, police), les repères sont repris
+  let hCorps = body.offsetHeight;
+  window.ResizeObserver && new ResizeObserver(() => { if (Math.abs(body.offsetHeight - hCorps) > 2) { hCorps = body.offsetHeight; mesurerScenes(); } }).observe(body);
 
   /* ---------- Boucle ---------- */
   const boucle = t => {
@@ -338,21 +436,20 @@
     vitesse = mix(vitesse, dy, .12);
 
     // en-tête : se retire en descendant, revient en remontant
-    if (y > innerHeight * .6 && dy > 2 && !teteCachee) { tete.classList.add('cache-haut'); teteCachee = true; }
+    if (y > VH * .6 && dy > 2 && !teteCachee) { tete.classList.add('cache-haut'); teteCachee = true; }
     else if ((dy < -2 || y < 80) && teteCachee) { tete.classList.remove('cache-haut'); teteCachee = false; }
-
 
     if (!calme) {
       souris.lx = mix(souris.lx, souris.nx, .06); souris.ly = mix(souris.ly, souris.ny, .06);
       souris.cx = mix(souris.cx, souris.x, .22); souris.cy = mix(souris.cy, souris.y, .22);
       curseur.style.transform = `translate3d(${souris.cx}px,${souris.cy}px,0)`;
 
-      if (y < innerHeight * 1.1) {
-        const p = y / innerHeight;
-        cadre.style.transform = `translate3d(${souris.lx * -12}px,${souris.ly * -9 + p * innerHeight * .055}px,0) rotate(${souris.lx * 1.8}deg)`;
+      if (y < VH * 1.1) {
+        const p = y / VH;
+        cadre.style.transform = `translate3d(${souris.lx * -12}px,${souris.ly * -9 + p * VH * .055}px,0) rotate(${souris.lx * 1.8}deg)`;
         sats.forEach(s => {
           const k = +s.dataset.prof;
-          s.style.transform = `translate3d(${souris.lx * 22 * k}px,${souris.ly * 18 * k - p * innerHeight * .07 * Math.abs(k)}px,0)`;
+          s.style.transform = `translate3d(${souris.lx * 22 * k}px,${souris.ly * 18 * k - p * VH * .07 * Math.abs(k)}px,0)`;
         });
       }
 
@@ -366,37 +463,29 @@
 
       glisses.forEach(g => {
         const r = g.parentElement.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > innerHeight) return;
-        const d = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+        if (r.bottom < 0 || r.top > VH * 1.2) return;
+        const d = (r.top + r.height / 2 - VH / 2) / VH;
         g.style.translate = `0 ${d * +g.dataset.glisse * -100}%`;
       });
 
-      const re = eventail.getBoundingClientRect();
-      eventail.style.setProperty('--o', borne((innerHeight * .95 - re.top) / (innerHeight * .7)).toFixed(3));
+      majParas(y);
+      majCoupe(y);
+      majEventail(y);
 
-      if (apercu.classList.contains('actif')) {
-        const vx = ap.tx - ap.x;
-        ap.x = mix(ap.x, ap.tx, .1); ap.y = mix(ap.y, ap.ty, .1);
-        ap.r = mix(ap.r, borne(vx * .12, -12, 12), .1);
-        const aw = apercu.offsetWidth, ah = apercu.offsetHeight;
-        const ax = ap.x + 36 + aw > innerWidth - 16 ? ap.x - 36 - aw : ap.x + 36;
-        const ay = borne(ap.y - ah * .5, 16, innerHeight - ah - 16);
-        apercu.style.transform = `translate3d(${ax}px,${ay}px,0) rotate(${ap.r}deg)`;
-      } else { ap.x = ap.tx; ap.y = ap.ty; }
+      // scène de la vitrine (grand écran) : la photo penche avec la vitesse, l'aplat part à contresens
+      if (large.matches && ligneActive && (Math.abs(vitesse) > .05 || Math.abs(ap.r) > .02)) {
+        ap.r = mix(ap.r, borne(vitesse * .22, -7, 7), .1);
+        ap.y = mix(ap.y, borne(vitesse * -1.1, -46, 46), .1);
+        apercuPile.style.transform = `translate3d(0,${ap.y.toFixed(1)}px,0) rotate(${ap.r.toFixed(2)}deg)`;
+        aplat.style.transform = `translate3d(0,${(ap.y * -1.4).toFixed(1)}px,0) rotate(${(ap.r * -1.6).toFixed(2)}deg)`;
+      }
     }
 
-    if (y < innerHeight) {
+    if (y < VH) {
       const rc = pileEl.getBoundingClientRect(), rl = contour.getBoundingClientRect();
       contour.style.clipPath = `inset(${Math.max(0, rc.top - rl.top)}px ${Math.max(0, rl.right - rc.right)}px ${Math.max(0, rl.bottom - rc.bottom)}px ${Math.max(0, rc.left - rl.left)}px)`;
     }
-    if (!fin && !calme) {
-      const ri = index.getBoundingClientRect();
-      if (ri.bottom > 0 && ri.top < innerHeight) {
-        let proche = null, dmin = 1e9;
-        for (const li of lignes) { const r = li.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight * .5); if (d < dmin) { dmin = d; proche = li; } }
-        if (proche !== ligneCentre) { ligneCentre && ligneCentre.classList.remove('centre'); proche.classList.add('centre'); ligneCentre = proche; }
-      }
-    }
+    majLignes(y);
     majManifeste();
     majPieces();
     majTheme();

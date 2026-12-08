@@ -44,7 +44,8 @@ button{cursor:pointer}
 .menu a,.menu button{position:relative;padding:.9rem 0;background:none;border:0;letter-spacing:inherit;text-transform:inherit;font:inherit}
 .menu [aria-current="page"]{color:var(--or-clair)}
 .menu .compte-nb{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;margin-left:.4em;padding:0 .35em;background:var(--or);color:var(--nuit);font-weight:500;letter-spacing:0}
-@media (max-width:760px){.marque span{display:none}.menu{gap:1rem;font-size:.66rem;letter-spacing:.1em}}
+@media (max-width:760px){.marque span{display:none}.menu{gap:1rem;font-size:.66rem;letter-spacing:.1em}.menu a,.menu button{min-height:44px;display:inline-flex;align-items:center}}
+@media (max-width:430px){.tete{gap:.6rem}.menu{gap:.7rem;letter-spacing:.06em}}
 
 /* Typographie */
 .repere{font:500 .72rem/1 var(--texte);letter-spacing:.22em;text-transform:uppercase;color:var(--sourd)}
@@ -98,8 +99,8 @@ button{cursor:pointer}
 .vide{display:grid;justify-items:start;gap:1rem;padding:clamp(2rem,6vw,4rem) 0;max-width:34rem}
 
 /* Message bref en bas d'écran : <div class="toast" role="status"> */
-.toast{position:fixed;left:50%;bottom:1.4rem;z-index:90;translate:-50% 140%;max-width:min(92vw,30rem);padding:.9rem 1.2rem;background:var(--nuit);color:var(--ivoire);border-left:4px solid var(--or);font-size:.95rem;transition:translate .5s var(--doux)}
-.toast.vu{translate:-50% 0}
+.toast{position:fixed;left:50%;bottom:1.4rem;z-index:90;translate:-50% calc(100% + 3rem);visibility:hidden;max-width:min(92vw,30rem);padding:.9rem 1.2rem;background:var(--nuit);color:var(--ivoire);border-left:4px solid var(--or);font-size:.95rem;transition:translate .5s var(--doux)}
+.toast.vu{translate:-50% 0;visibility:visible}
 .toast.erreur{border-left-color:var(--alerte)}
 
 /* Apparition au défilement : ajouter data-voir, le script de la page pose .vu */

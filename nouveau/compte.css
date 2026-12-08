@@ -1,0 +1,285 @@
+/* Boulangerie W&M — espace client (compte.html). S'appuie sur app.css sans le modifier.
+   Chaque vue ouvre sur une « affiche » en aplat : rouge pomme (accueil), mangue (commandes),
+   pistache (profil), couleur du fruit commandé (détail d'une commande). */
+
+/* ---------- Ajustements locaux du socle ---------- */
+.evite{position:fixed;left:1rem;top:-5rem;z-index:200;padding:.8rem 1.1rem;background:var(--or);color:var(--nuit);transition:top .3s}
+.evite:focus{top:1rem}
+.menu a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:430px){.tete{gap:.6rem}.menu{gap:.72rem;letter-spacing:.05em}.menu .compte-nb{margin-left:.3em}}
+.sans-js{padding:3rem var(--marge)}
+strong,b{font-weight:500}
+
+/* ---------- Vue et transitions ---------- */
+.vue{display:block;min-height:72svh;outline:0;transition:opacity .17s linear,transform .17s linear}
+.vue.sort{opacity:0;transform:translateY(.5rem)}
+#titre:focus{outline:0}
+@keyframes monte{from{opacity:0;transform:translateY(1.7rem)}}
+@keyframes leve{from{transform:translateY(112%)}}
+@keyframes volet{from{transform:scaleY(0)}}
+@keyframes fondu{from{opacity:0}}
+.entre [data-a],.rejoue [data-a]{animation:monte .95s var(--doux) both;animation-delay:calc(var(--i,0)*75ms + 140ms)}
+.rejoue [data-a]{animation-duration:.6s;animation-delay:calc((var(--i,0) - 4)*55ms)}
+.ligne{display:block;overflow:hidden;padding:.1em .06em .16em;margin:-.1em -.06em -.16em}
+.ligne>span{display:block}
+.entre .ligne>span{animation:leve 1.15s var(--doux) both .16s}
+.entre .ligne+.ligne>span{animation-delay:.26s}
+
+.page{max-width:1760px;margin-inline:auto;padding:clamp(1.7rem,3.6vw,3.6rem) var(--marge) 0}
+.rang{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.5rem}
+.rang .lien,.section-tete .lien,.ticket-pied .lien{display:inline-flex;align-items:center;min-height:44px;padding:0;background-position:0 calc(100% - .65rem)}
+.rang .lien:hover,.section-tete .lien:hover,.ticket-pied .lien:hover{background-position:100% calc(100% - .65rem)}
+.section-tete{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.4rem 2rem;margin-bottom:1.1rem}
+
+/* ---------- Affiche : l'ouverture en aplat de chaque vue ---------- */
+.affiche{position:relative;isolation:isolate;overflow:hidden;display:grid;justify-items:start;gap:clamp(.9rem,1.7vw,1.6rem);padding:clamp(2.1rem,5vw,4.6rem) var(--marge) clamp(1.1rem,2vw,1.7rem);
+  --fond:var(--a-fond);--encre:var(--a-encre);--trait:color-mix(in srgb,var(--a-encre) 30%,transparent);--sourd:color-mix(in srgb,var(--a-encre) 88%,transparent);color:var(--a-encre)}
+.affiche::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--a-fond);transform-origin:top}
+.entre .affiche::before{animation:volet .85s var(--net) both}
+.affiche .t1{max-width:100%;overflow-wrap:anywhere}
+.affiche .repere{color:var(--a-encre)}
+.affiche-phrase{max-width:33rem;font-size:clamp(1.05rem,1.35vw,1.25rem);line-height:1.45}
+
+.sous-menu{display:flex;flex-wrap:wrap;align-items:center;gap:0 clamp(1.1rem,2.6vw,2.4rem);width:100%;margin-top:clamp(.5rem,2vw,1.7rem);padding-top:.35rem;border-top:1px solid var(--trait);font:500 .74rem/1 var(--texte);letter-spacing:.16em;text-transform:uppercase}
+.sous-menu a,.sous-menu button{position:relative;display:inline-flex;align-items:center;min-height:48px;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+.sous-menu a::after,.sous-menu button::after{content:"";position:absolute;left:0;right:0;bottom:.55rem;height:2px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s var(--doux)}
+.sous-menu a:hover::after,.sous-menu button:hover::after,.sous-menu [aria-current]::after{transform:none;transform-origin:left}
+.sous-menu button{margin-left:auto}
+@media (max-width:560px){.sous-menu{letter-spacing:.08em;font-size:.72rem}}
+
+.affiche-photo,.affiche-photos figure,.acces-photo{aspect-ratio:4/5;overflow:hidden;border:1px solid var(--or-clair);background:var(--nuit)}
+.affiche-photo img,.affiche-photos img,.acces-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 57%;transition:transform 1.2s var(--doux)}
+.affiche-photo:hover img,.affiche-photos figure:hover img,.acces-photo:hover img{transform:scale(1.06)}
+.affiche-photo{position:absolute;z-index:-1;right:calc(var(--marge) + 3vw);top:clamp(1.3rem,3.2vw,3.2rem);width:clamp(5.2rem,15vw,13.6rem);rotate:5deg}
+.affiche-note{position:absolute;right:calc(var(--marge) + 3vw + clamp(5.2rem,15vw,13.6rem) + 1.6rem);top:clamp(2.2rem,4.4vw,4.4rem);max-width:13rem;text-align:right;font-size:.9rem}
+@media (max-width:760px){.affiche-note{display:none}}
+
+/* ---------- Accès : connexion et création ---------- */
+.acces{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:calc(100svh - var(--tete-h) - 2.4rem)}
+.acces-affiche{align-content:start;padding-bottom:clamp(2rem,4vw,4rem)}
+.acces-texte{max-width:31rem;font-size:clamp(1.02rem,1.3vw,1.2rem);line-height:1.5}
+.acces-texte strong{display:block;margin-bottom:.5rem;padding:.6rem .8rem;background:var(--ivoire);color:var(--nuit);font-weight:500}
+.acces-photo{width:clamp(9rem,17vw,16rem);margin:clamp(1rem,2.6vw,2.6rem) 0 0 clamp(0rem,7vw,8rem);rotate:-5deg}
+.acces-note{margin:-3.2rem 0 0 calc(clamp(0rem,7vw,8rem) + clamp(9rem,17vw,16rem) + 1.2rem);font-size:.92rem;rotate:-6deg}
+.acces-formes{display:grid;align-content:start;gap:1.7rem;width:100%;max-width:41rem;padding:clamp(1.8rem,5vw,4.6rem) var(--marge) 0}
+@media (max-width:900px){
+  .acces{grid-template-columns:1fr;min-height:0}
+  .acces-affiche{padding-bottom:1.6rem}
+  .acces-photo{position:absolute;z-index:-1;right:var(--marge);top:1.3rem;width:5.4rem;margin:0;rotate:5deg}
+  .acces-note{display:none}
+  .acces-formes{max-width:none}
+}
+
+.onglets{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;border-bottom:1px solid var(--trait)}
+.onglets button{position:relative;min-height:58px;padding:.7rem 0;border:0;background:none;text-align:left;font:520 clamp(1.15rem,1.8vw,1.55rem)/1.1 var(--titre);letter-spacing:-.02em;color:var(--sourd);transition:color .3s}
+.onglets button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--rouge);transform:scaleX(0);transform-origin:left;transition:transform .55s var(--doux)}
+.onglets [aria-selected="true"]{color:var(--encre)}
+.onglets [aria-selected="true"]::after{transform:none}
+[role="tabpanel"]{display:grid;gap:2rem;animation:monte .55s var(--doux) both}
+.entre [role="tabpanel"]{animation-delay:.4s}
+
+.forme{display:grid;gap:1.15rem;max-width:31rem}
+.forme>.bouton{justify-self:start;margin-top:.35rem}
+.forme-erreur{padding:.8rem 1rem;border-left:4px solid var(--alerte);background:#fde3e0;color:#7c1a14}
+.champ .erreur{animation:monte .35s var(--doux)}
+.facultatif{letter-spacing:.06em;text-transform:none;color:var(--sourd)}
+.mdp{position:relative}
+.champ .mdp input{padding-right:6.4rem}
+.mdp-voir{position:absolute;right:1px;top:1px;bottom:1px;min-width:5.6rem;padding:0 .8rem;border:0;border-left:1px solid var(--trait);background:none;font:500 .68rem/1 var(--texte);letter-spacing:.14em;text-transform:uppercase;transition:background-color .25s}
+.mdp-voir:hover{background:color-mix(in srgb,var(--or) 22%,transparent)}
+.mdp-voir:focus-visible{outline-offset:-3px}
+.fige{display:flex;align-items:center;min-height:48px;padding:0 .9rem;border:1px dashed var(--sourd);overflow-wrap:anywhere}
+.essai{display:grid;justify-items:start;gap:.7rem;max-width:31rem;padding:1.1rem 1.2rem;background:var(--pistache);color:var(--nuit);--encre:var(--nuit);--fond:var(--pistache)}
+.essai .repere{color:var(--nuit)}
+.essai b{font-weight:500;white-space:nowrap;background:linear-gradient(var(--nuit),var(--nuit)) 0 100%/100% 1px no-repeat}
+@media (max-width:560px){.forme>.bouton{justify-self:stretch}}
+
+/* ---------- Tableau de bord ---------- */
+.bord{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(1.2rem,2.4vw,2.4rem);max-width:1760px;margin-inline:auto;padding:clamp(1.4rem,2.6vw,2.6rem) var(--marge) 0}
+.encours{grid-column:span 7;display:grid;grid-template-columns:minmax(9rem,36%) minmax(0,1fr);background:var(--papier);border:1px solid var(--encre)}
+.fid{grid-column:span 5}
+.dernieres{grid-column:1/-1;margin-top:clamp(1rem,2.4vw,2.4rem)}
+.dernieres .rang{margin-top:1.6rem}
+@media (max-width:1080px){.encours,.fid{grid-column:1/-1}}
+
+.encours-photos{position:relative;display:grid;place-items:center;min-height:17rem;padding:1.2rem;background:var(--c-fond);overflow:hidden}
+.encours-photos img{grid-area:1/1;width:min(64%,11rem);aspect-ratio:4/5;object-fit:cover;object-position:50% 57%;border:1px solid var(--c-encre);rotate:calc(-6deg + var(--k)*11deg);translate:calc(var(--k)*34% - 12%) calc(var(--k)*9% - 3%);transition:translate .7s var(--doux),rotate .7s var(--doux)}
+.encours-photos img:only-child{translate:0 0;rotate:-4deg}
+.encours:hover .encours-photos img{rotate:calc(-3deg + var(--k)*6deg)}
+.entre .encours-photos img{animation:pose .9s var(--doux) both;animation-delay:calc(.6s + var(--k)*.14s)}
+@keyframes pose{from{opacity:0;transform:translateY(-1.6rem) scale(1.12)}}
+.encours-texte{display:grid;align-content:start;gap:1rem;padding:clamp(1.2rem,2.4vw,2.2rem)}
+.encours-quoi{max-width:34rem}
+.encours .frise{margin:.4rem 0 .5rem}
+@media (max-width:640px){
+  .encours{grid-template-columns:1fr}
+  .encours-photos{min-height:0;height:9.5rem;justify-items:start;padding:0 1.4rem}
+  .encours-photos img{width:5.6rem;translate:calc(var(--k)*62%) 12%}
+  .encours-photos img:only-child{translate:0 12%}
+}
+
+/* Carte de fidélité : un étal de dix carreaux, un fruit posé tous les dix points */
+.fid{position:relative;display:grid;align-content:start;gap:1.15rem;padding:clamp(1.2rem,2.4vw,2.2rem);background:var(--nuit);color:var(--ivoire);
+  --encre:var(--ivoire);--sourd:color-mix(in srgb,var(--ivoire) 74%,transparent);--trait:color-mix(in srgb,var(--ivoire) 24%,transparent)}
+.fid-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem}
+.fid-tete .t3{margin-top:.5rem}
+.fid-points{color:var(--or-clair);white-space:nowrap}
+.fid-points b{margin-right:.08em;font:560 clamp(2.8rem,5vw,4.6rem)/.8 var(--titre);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.fid-etal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(.35rem,.8vw,.6rem)}
+.fid-etal li{position:relative;aspect-ratio:1;overflow:hidden;background:#1d1a16;border:1px dashed color-mix(in srgb,var(--or) 60%,transparent)}
+.fid-etal li.pose,.fid-etal li.commence{border-style:solid;border-color:var(--or)}
+.fid-etal img{width:100%;height:100%;object-fit:cover;object-position:50% 56%}
+.fid-etal .voile{position:absolute;inset:0;background:rgba(20,18,15,.84);border-bottom:2px solid var(--or-clair);transform-origin:top;transform:scaleY(var(--reste))}
+.fid-etal li:not(.commence) .voile{display:none}
+.entre .fid-etal li.pose img{animation:tampon .6s var(--doux) both;animation-delay:calc(.75s + var(--i)*95ms)}
+.entre .fid-etal li.commence img{animation:fondu .5s both;animation-delay:calc(.75s + var(--i)*95ms)}
+.entre .fid-etal li.commence .voile{animation:voile 1s var(--net) both;animation-delay:calc(.9s + var(--i)*95ms)}
+@keyframes tampon{from{opacity:0;transform:scale(1.55) rotate(-9deg)}}
+@keyframes voile{from{transform:scaleY(1)}}
+.fid-suite b{color:var(--or-clair)}
+.fid-regle{padding-top:.9rem;border-top:1px solid var(--trait);font-size:.88rem;color:var(--sourd)}
+.fid-note{justify-self:end;margin-top:-.2rem;font-size:.86rem;color:var(--or-clair)}
+
+/* ---------- Liste de commandes ---------- */
+.cmds{border-top:1px solid var(--encre)}
+.cmds li{border-bottom:1px solid var(--trait)}
+.cmd{display:grid;grid-template-columns:6.4rem minmax(0,1.7fr) minmax(0,1.2fr) 6.2rem 10.6rem 1.4rem;align-items:center;gap:1.2rem;min-height:5.6rem;padding:.9rem .3rem;transition:background-color .35s,padding .5s var(--doux)}
+.cmd:hover,.cmd:focus-visible{background:var(--papier);padding-inline:.9rem .3rem}
+.cmd:focus-visible{outline-offset:-2px}
+.cmd-photos{display:flex;align-items:center;height:4.3rem;padding-left:.3rem}
+.cmd-photos img{width:3.2rem;height:4rem;margin-right:-1.15rem;object-fit:cover;object-position:50% 57%;border:1px solid var(--papier);rotate:calc((var(--k) - 1)*5deg);transition:transform .55s var(--doux)}
+.cmd:hover .cmd-photos img{transform:translateX(calc(var(--k)*.55rem)) rotate(calc((1 - var(--k))*3deg))}
+.cmd-qui{display:grid;gap:.3rem;min-width:0}
+.cmd-qui b{font:540 1.3rem/1 var(--titre);letter-spacing:-.02em}
+.cmd-qui span{color:var(--sourd);line-height:1.35}
+.cmd-retrait{display:grid;gap:.4rem;min-width:0}
+.cmd-retrait span:last-child::first-letter{text-transform:uppercase}
+.cmd .prix{justify-self:end}
+.cmd .etiquette{justify-self:start}
+.cmd-va{font-size:1.2rem;transition:transform .5s var(--doux)}
+.cmd:hover .cmd-va{transform:translateX(.4rem)}
+@media (max-width:900px){
+  .cmd{grid-template-columns:4.7rem minmax(0,1fr) auto;grid-template-areas:"ph qui prix" "ph ret ret" "ph etat etat";gap:.55rem .9rem;align-items:start;padding:1.1rem 0}
+  .cmd:hover,.cmd:focus-visible{padding-inline:0}
+  .cmd-photos{grid-area:ph;padding-left:.2rem}
+  .cmd-photos img{width:2.7rem;height:3.4rem;margin-right:-1.5rem}
+  .cmd-qui{grid-area:qui}.cmd .prix{grid-area:prix;padding-top:.15rem}.cmd-retrait{grid-area:ret}.cmd .etiquette{grid-area:etat}
+  .cmd-va{display:none}
+}
+
+.filtres{display:flex;margin-bottom:1.5rem}
+.filtre{min-height:48px;padding:0 1.25rem;border:1px solid var(--encre);background:none;font:500 .76rem/1 var(--texte);letter-spacing:.14em;text-transform:uppercase;transition:background-color .3s,color .3s}
+.filtre+.filtre{border-left:0}
+.filtre span{margin-left:.45em;font-variant-numeric:tabular-nums;opacity:.72}
+.filtre:hover{background:var(--papier)}
+.filtre[aria-pressed="true"]{background:var(--encre);color:var(--fond)}
+
+.vide-grand{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(1.5rem,5vw,5rem);padding-block:clamp(.5rem,2vw,2rem)}
+.vide-photo{width:clamp(8rem,20vw,17rem);aspect-ratio:4/5;overflow:hidden;rotate:-4deg;border:1px solid var(--encre)}
+.vide-photo img{width:100%;height:100%;object-fit:cover}
+.vide-note{position:absolute;left:clamp(5rem,14vw,13rem);bottom:0;font-size:.9rem;color:var(--rouge)}
+.vide p{color:var(--sourd);font-size:1.05rem}
+@media (max-width:640px){.vide-grand{grid-template-columns:1fr}.vide-note{position:static;justify-self:start}}
+
+/* ---------- Détail d'une commande ---------- */
+.affiche-cmd{min-height:clamp(17rem,30vw,27rem);align-content:start}
+.retour{display:inline-flex;align-items:center;min-height:44px}
+.retour:hover{text-decoration:underline;text-underline-offset:.3em}
+.cmd-id{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1rem;font:500 .8rem/1 var(--texte);letter-spacing:.18em;text-transform:uppercase}
+.affiche .etiquette.retiree{color:var(--a-encre)}
+.affiche-photos{position:absolute;z-index:-1;right:calc(var(--marge) + 2vw);top:clamp(1.4rem,3vw,3rem);display:flex}
+.affiche-photos figure{width:clamp(5rem,14vw,13rem);rotate:4deg}
+.affiche-photos figure+figure{margin:clamp(1.4rem,4vw,4rem) 0 0 clamp(-3.5rem,-4vw,-1.4rem);rotate:-6deg}
+.est-annulee .affiche-photos img{filter:grayscale(1) contrast(.9)}
+.est-annulee .t1 .ligne>span{text-decoration:line-through;text-decoration-thickness:.06em}
+@media (max-width:760px){.affiche-photos figure+figure{display:none}.affiche-cmd .affiche-phrase{max-width:100%}}
+
+.detail{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start;gap:clamp(2rem,4vw,4.5rem) clamp(1.6rem,5vw,5.5rem)}
+.suivi{grid-column:1/-1;display:grid;gap:1.3rem}
+.retrait{display:grid;gap:1rem}
+.fiche>div{display:grid;grid-template-columns:8.4rem minmax(0,1fr);gap:1rem;padding:.95rem 0;border-top:1px solid var(--trait)}
+.fiche dt{padding-top:.3rem;font:500 .72rem/1.2 var(--texte);letter-spacing:.16em;text-transform:uppercase;color:var(--sourd)}
+.fiche-fort{font:520 clamp(1.25rem,1.9vw,1.6rem)/1.15 var(--titre);letter-spacing:-.02em}
+.fiche-fort::first-letter{text-transform:uppercase}
+.fiche .lien{display:inline-block;margin-top:.55rem;padding-block:.5rem .2rem}
+.ticket{display:grid;gap:1.1rem;padding:clamp(1.1rem,2.4vw,2rem);background:var(--papier);border:1px solid var(--encre)}
+.ticket-lignes li{display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;align-items:center;gap:1rem;padding:.75rem 0;border-bottom:1px dashed var(--sourd)}
+.ticket-lignes img,.sans-photo{width:3.2rem;height:4rem;object-fit:cover;object-position:50% 57%;rotate:-3deg;background:var(--ivoire)}
+.ticket-lignes li:nth-child(even) img{rotate:3deg}
+.ticket-nom{display:grid;gap:.15rem;min-width:0}
+.ticket-nom b{font:520 1.12rem/1.2 var(--titre);letter-spacing:-.01em}
+.ticket-total{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;font:500 .76rem/1 var(--texte);letter-spacing:.18em;text-transform:uppercase}
+.ticket-total b{font:560 clamp(1.9rem,3.2vw,2.8rem)/1 var(--titre);letter-spacing:-.035em;font-variant-numeric:tabular-nums;text-transform:none}
+.actions{margin-top:.4rem}
+.ticket-pied{font-size:.95rem}
+@media (max-width:900px){.detail{grid-template-columns:1fr}}
+@media (max-width:560px){.fiche>div{grid-template-columns:1fr;gap:.35rem}.actions .bouton{flex:1 1 100%}}
+
+/* Frise de suivi : quatre repères carrés reliés par un trait qui se dessine */
+.frise{--pt:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.frise li{position:relative;display:grid;align-content:start;gap:.3rem;padding:calc(var(--pt) + .95rem) .9rem 0 0}
+.frise li::before,.frise li::after{content:"";position:absolute;left:calc(var(--pt) + 6px);right:6px;top:calc(var(--pt)/2 - 1px);height:2px}
+.frise li::before{background:var(--trait)}
+.frise li::after{background:var(--encre);transform:scaleX(0);transform-origin:left;transition:transform .62s var(--net) var(--d,0s)}
+.frise li.fait::after{transform:none}
+.frise li:last-child::before,.frise li:last-child::after{display:none}
+.frise-pt{position:absolute;left:0;top:0;width:var(--pt);height:var(--pt);border:1.5px solid var(--sourd);transition:background-color .4s calc(var(--d,0s) + .12s),border-color .4s calc(var(--d,0s) + .12s),transform .6s var(--doux) calc(var(--d,0s) + .12s)}
+.frise-pt::after{content:"";position:absolute;inset:-1.5px;border:1.5px solid var(--rouge);opacity:0}
+.frise li.fait .frise-pt{background:var(--encre);border-color:var(--encre)}
+.frise li.ici .frise-pt{background:var(--rouge);border-color:var(--rouge);transform:scale(1.35)}
+.frise li.ici .frise-pt::after{animation:onde 2s var(--doux) 1.2s infinite}
+.frise.finie li.ici .frise-pt{background:var(--ok);border-color:var(--ok)}
+.frise.finie li.ici .frise-pt::after{animation:none}
+@keyframes onde{from{opacity:.85;transform:scale(1)}to{opacity:0;transform:scale(2.9)}}
+.frise-nom{font:520 1.08rem/1.15 var(--titre);letter-spacing:-.015em;color:color-mix(in srgb,var(--encre) 52%,transparent);transition:color .4s calc(var(--d,0s) + .12s)}
+.frise-aide{font-size:.9rem;line-height:1.3;color:color-mix(in srgb,var(--encre) 46%,transparent);transition:color .4s calc(var(--d,0s) + .12s)}
+.frise li.fait .frise-nom,.frise li.ici .frise-nom{color:var(--encre)}
+.frise li.fait .frise-aide,.frise li.ici .frise-aide{color:var(--sourd)}
+.frise li.ici .frise-nom{background:linear-gradient(var(--rouge),var(--rouge)) 0 100%/100% 2px no-repeat;justify-self:start;padding-bottom:.18em}
+.frise.finie li.ici .frise-nom{background-image:linear-gradient(var(--ok),var(--ok))}
+.frise.compacte .frise-nom{font-size:.98rem}
+@media (max-width:640px){
+  .frise{grid-template-columns:1fr}
+  .frise li{min-height:3.5rem;padding:0 0 1.2rem calc(var(--pt) + 1.1rem)}
+  .frise.compacte li{min-height:2.7rem;padding-bottom:.9rem}
+  .frise li:last-child{min-height:0;padding-bottom:0}
+  .frise li::before,.frise li::after{left:calc(var(--pt)/2 - 1px);right:auto;width:2px;height:auto;top:calc(var(--pt) + .2rem + 6px);bottom:2px}
+  .frise li::after{transform:scaleY(0);transform-origin:top}
+  .frise-pt{top:.2rem}
+}
+
+/* ---------- Profil ---------- */
+.bloc{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:1.2rem clamp(1.6rem,5vw,5rem);padding:clamp(1.7rem,3vw,2.7rem) 0;border-top:1px solid var(--trait)}
+.bloc:first-child{padding-top:0;border-top:0}
+.bloc-tete{display:grid;align-content:start;gap:.4rem}
+.bloc .forme p{max-width:31rem}
+@media (max-width:760px){.bloc{grid-template-columns:1fr}}
+
+/* ---------- Dialogues de confirmation ---------- */
+.dialogue{width:min(34rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);padding:clamp(1.3rem,3vw,2rem);overflow:auto;border:1px solid var(--encre);border-top:6px solid var(--alerte);border-radius:0;background:var(--papier);color:var(--encre);transition:opacity .18s,transform .18s}
+.dialogue[open]{animation:dialogue .45s var(--doux)}
+.dialogue::backdrop{background:rgba(20,18,15,.64);animation:fondu .3s}
+.dialogue.part{opacity:0;transform:translateY(.8rem)}
+.dialogue,.dialogue form{gap:1rem}
+.dialogue[open],.dialogue form{display:grid}
+.dialogue h2{overflow-wrap:anywhere}
+.dialogue-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.8rem;margin-top:.5rem}
+@keyframes dialogue{from{opacity:0;transform:translateY(1.4rem)}}
+@media (max-width:560px){.dialogue-actions .bouton{flex:1 1 100%}}
+
+@media (prefers-reduced-motion:reduce){.vue.sort{opacity:1;transform:none}}
+.ticket-parfum{font-size:.95rem}
+
+/* ---------- Retouches après essais ---------- */
+.marque{min-height:44px}
+/* le toast du socle dépasse de quelques pixels quand il est replié : on le sort franchement de l'écran */
+.toast{translate:-50% calc(100% + 2.2rem)}
+.toast:empty{display:none}
+/* carreaux de l'étal : carrés garantis, même vides */
+.fid-etal li{aspect-ratio:auto;height:0;padding-top:100%}
+.fid-etal img{position:absolute;inset:0}
+.encours-texte{align-content:center}
+@media (max-width:640px){
+  .encours-photos{height:10.5rem}
+  .encours-photos img,.encours-photos img:only-child{translate:calc(var(--k)*62%) 0}
+}
