@@ -505,3 +505,9 @@ body.is-loading .hero .note{opacity:0}
 .pieces-fixe.tire a{pointer-events:none}
 /* flèche des boutons catalogue : sur la même ligne que le libellé */
 .hero-catalogue span span,.maison-actions .bouton span span{display:inline;margin-left:.6em}
+
+/* pied de page : accès à l'espace client */
+.pied-client{display:grid;justify-items:start;gap:.8rem}
+.pied-client p{margin:0}
+.pied-client .bouton span span{display:inline;margin-left:.6em}
+.pied .pied-client .bouton{--encre:#f2eee5;--fond:#14120f}
