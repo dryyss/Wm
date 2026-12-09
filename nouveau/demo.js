@@ -24,6 +24,15 @@
 .demo-wm-menu b{font:520 16px/1.2 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.01em}
 .demo-wm-menu span{font-size:13px;opacity:.72}
 .demo-wm-menu .demo-wm-titre{padding:8px 12px 6px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.6}
+.demo-wm-simu{display:grid;gap:6px;margin-top:6px;padding:10px 12px 8px;border-top:1px solid rgba(20,18,15,.18)}
+.demo-wm-simu-choix{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.demo-wm-simu button{min-height:44px;padding:0 .6em;border:1px solid #14120f;background:#14120f;color:#f2eee5;font:inherit;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.demo-wm-simu button+button{background:none;color:#14120f}
+.demo-wm-simu button:hover{background:#c9142a;border-color:#c9142a;color:#fff}
+.demo-wm-simu button:focus-visible{outline:2px solid #c6a15b;outline-offset:2px}
+.demo-wm-simu p{margin:0;font-size:13px;line-height:1.35}
+.demo-wm-simu p:empty{display:none}
+.demo-wm-simu p a{color:inherit;font-weight:600}
 @media (prefers-reduced-motion:reduce){.demo-wm-menu,.demo-wm-bouton i{transition:none}}
 @media print{.demo-wm{display:none}}`;
   const style = document.createElement('style'); style.textContent = css; document.head.append(style);
@@ -34,6 +43,9 @@
     <ul class="demo-wm-menu" id="demoWmMenu">
       <li class="demo-wm-titre" aria-hidden="true">Parcourir la démonstration</li>
       ${ESPACES.map(x => `<li><a href="${x.href}"${x.href === ici ? ' aria-current="page"' : ''}><b>${x.nom}</b><span>${x.detail}</span></a></li>`).join('')}
+      <li class="demo-wm-simu"><b>Simuler une commande</b><span>Une commande client arrive dans l’admin, comme en vrai.</span>
+        <div class="demo-wm-simu-choix"><button type="button" data-simu="retrait">Retrait</button><button type="button" data-simu="livraison">Livraison</button></div>
+        <p role="status" aria-live="polite"></p></li>
     </ul>
     <button type="button" class="demo-wm-bouton" aria-expanded="false" aria-controls="demoWmMenu">Démo <i aria-hidden="true">▴</i></button>`;
   document.body.append(racine);
@@ -42,9 +54,24 @@
   const basculer = ouvrir => {
     racine.toggleAttribute('data-ouvert', ouvrir);
     bouton.setAttribute('aria-expanded', String(ouvrir));
-    if (ouvrir) menu.querySelector('a').focus();
+    if (ouvrir) menu.querySelector('a').focus(); else if (statut) statut.textContent = '';
   };
   bouton.addEventListener('click', () => basculer(!racine.hasAttribute('data-ouvert')));
+
+  // Simulation : store.js n'est pas chargé sur la vitrine, on le charge à la demande.
+  const statut = racine.querySelector('.demo-wm-simu p');
+  const avecStore = () => window.WM ? Promise.resolve(window.WM) : new Promise((ok, ko) => {
+    const sc = document.createElement('script'); sc.src = 'store.js'; sc.onload = () => ok(window.WM); sc.onerror = () => ko(new Error('Impossible de charger la démonstration.')); document.head.append(sc);
+  });
+  racine.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-simu]'); if (!b) return;
+    ev.stopPropagation();
+    avecStore().then(WM => {
+      const c = WM.simulerCommande({ mode: b.dataset.simu });
+      const h = c.retrait.heure.replace(':', ' h ');
+      statut.innerHTML = `<b>${c.id}</b> · ${c.client.nom} · ${c.mode === 'livraison' ? 'livraison' : 'retrait'} à ${h}, ${WM.euro(c.total)}.${ici === 'admin.html' ? '' : ' <a href="admin.html">Voir dans l’admin →</a>'}`;
+    }).catch(err => { statut.textContent = err.message; });
+  });
   document.addEventListener('click', e => { if (!racine.contains(e.target)) basculer(false); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && racine.hasAttribute('data-ouvert')) { basculer(false); bouton.focus(); }

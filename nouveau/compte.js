@@ -13,14 +13,23 @@
   const a = i => `data-a style="--i:${i}"`;
 
   const ADRESSE_CARTE = 'https://www.google.com/maps/search/?api=1&query=Boulangerie+W%26M+1+rue+de+Sainte-Genevi%C3%A8ve+91240+Saint-Michel-sur-Orge';
-  const EN_COURS = ['recue', 'preparation', 'prete'];
-  const ETAPES = [
+  const EN_COURS = ['recue', 'preparation', 'prete', 'en_livraison'];
+  const ETAPES_R = [
     ['recue', 'Reçue', 'Commande enregistrée'],
     ['preparation', 'En préparation', 'La boutique s’en occupe'],
     ['prete', 'Prête', 'À retirer à la boutique'],
     ['retiree', 'Retirée', 'Bonne dégustation'],
   ];
-  const TITRES_ETAT = { recue: 'Bien reçue.', preparation: 'En préparation.', prete: 'C’est prêt.', retiree: 'Retirée.', annulee: 'Annulée.' };
+  const ETAPES_L = [
+    ['recue', 'Reçue', 'Commande enregistrée'],
+    ['preparation', 'En préparation', 'La boutique s’en occupe'],
+    ['prete', 'Prête', 'Le livreur la récupère'],
+    ['en_livraison', 'En route', 'Le livreur arrive'],
+    ['livree', 'Livrée', 'Bonne dégustation'],
+  ];
+  const etapesDe = c => (WM.modeDe(c) === 'livraison' ? ETAPES_L : ETAPES_R);
+  const livree = c => WM.modeDe(c) === 'livraison';
+  const TITRES_ETAT = { recue: 'Bien reçue.', preparation: 'En préparation.', prete: 'C’est prêt.', en_livraison: 'En route.', retiree: 'Retirée.', livree: 'Livrée.', annulee: 'Annulée.' };
   // Les dix cases de la carte de fidélité : les trompe-l'œil du catalogue d'abord, complétés par le reste si besoin.
   const etal = () => { const tous = WM.produits({ tous: true }); return [...tous.filter(p => p.cat === 'trompe'), ...tous.filter(p => p.cat !== 'trompe')].slice(0, 10); };
 
@@ -48,7 +57,7 @@
     if (p.statut === 'annulee') return { titre: 'Rien à payer', detail: 'La commande a été annulée avant le règlement.' };
     if (p.mode === 'carte') return { titre: `${carte}, payée`, detail: ref };
     if (p.statut === 'payee') return { titre: 'Payée sur place', detail: '' };
-    return { titre: 'À payer sur place', detail: `${WM.euro(c.total)} à régler au retrait.` };
+    return livree(c) ? { titre: 'À payer au livreur', detail: `${WM.euro(c.total)} à régler à la livraison.` } : { titre: 'À payer sur place', detail: `${WM.euro(c.total)} à régler au retrait.` };
   }
 
   /* ---------- Route ---------- */
@@ -88,7 +97,7 @@
     return `<nav class="sous-menu" aria-label="Mon compte" ${a(3)}>${lien('#/', 'bord', 'Tableau de bord')}${lien('#/commandes', 'commandes', 'Mes commandes')}${lien('#/profil', 'profil', 'Profil')}<button type="button" data-action="deconnecter">Se déconnecter</button></nav>`;
   }
   function frise(c, compacte) {
-    return `<ol class="frise${compacte ? ' compacte' : ''}" data-frise="${esc(c.id)}" aria-label="Suivi de la commande ${esc(c.id)}">${ETAPES.map(([, nom, aide]) =>
+    return `<ol class="frise${compacte ? ' compacte' : ''}" data-frise="${esc(c.id)}" aria-label="Suivi de la commande ${esc(c.id)}">${etapesDe(c).map(([, nom, aide]) =>
       `<li><span class="frise-pt" aria-hidden="true"></span><span class="frise-nom">${nom}<span class="sr" data-sr></span></span>${compacte ? '' : `<span class="frise-aide">${aide}</span>`}</li>`).join('')}</ol>`;
   }
   function ligneCommande(c, i) {
@@ -96,7 +105,7 @@
     return `<li ${a(i)}><a class="cmd" href="#/commande/${encodeURIComponent(c.id)}">
       <span class="cmd-photos" aria-hidden="true">${photos.map((p, k) => `<img src="${esc(p)}" alt="" width="60" height="76" loading="lazy" style="--k:${k}">`).join('')}</span>
       <span class="cmd-qui"><b>${esc(c.id)}</b><span>${esc(resume(c))}</span></span>
-      <span class="cmd-retrait"><span class="repere">Retrait</span><span>${quand(c)}</span></span>
+      <span class="cmd-retrait"><span class="repere">${livree(c) ? 'Livraison' : 'Retrait'}</span><span>${quand(c)}</span></span>
       <span class="prix">${WM.euro(c.total)}</span>
       <span class="etiquette ${c.etat}">${WM.ETATS_NOMS[c.etat]}</span>
       <span class="cmd-va" aria-hidden="true">→</span>
@@ -281,8 +290,10 @@
     const phrase = {
       recue: 'Votre commande est enregistrée. Tant que la préparation n’a pas commencé, vous pouvez encore l’annuler.',
       preparation: 'La boutique prépare votre commande. Elle ne peut plus être annulée en ligne.',
-      prete: `Votre commande vous attend à la boutique. Donnez simplement le numéro ${c.id} ou votre nom.`,
+      prete: livree(c) ? 'Votre commande est prête. Le livreur la prend en charge et vous appellera avant d’arriver.' : `Votre commande vous attend à la boutique. Donnez simplement le numéro ${c.id} ou votre nom.`,
+      en_livraison: 'Le livreur est en route. Gardez votre téléphone à portée de main, il vous appelle quelques minutes avant d’arriver.',
       retiree: 'Vous avez retiré cette commande. Bonne dégustation.',
+      livree: 'Votre commande a été livrée. Bonne dégustation.',
       annulee: c.paiement.statut === 'remboursee' ? 'Cette commande est annulée et son paiement est remboursé. Les articles ont été remis en vitrine.' : 'Cette commande est annulée. Les articles ont été remis en vitrine et rien n’est à payer.',
     }[c.etat];
     const vignettes = c.lignes.map(l => photo(l.id)).filter(Boolean).slice(0, 2);
@@ -296,11 +307,12 @@
       <div class="page detail">
         ${annulee ? '' : `<section class="suivi" aria-labelledby="suiviTitre" ${a(4)}><h2 class="repere" id="suiviTitre">Suivi</h2>${frise(c)}</section>`}
         <section class="retrait" aria-labelledby="retraitTitre" ${a(5)}>
-          <h2 class="t3" id="retraitTitre">${annulee ? 'Ce qui était prévu' : 'Le retrait'}</h2>
+          <h2 class="t3" id="retraitTitre">${annulee ? 'Ce qui était prévu' : livree(c) ? 'La livraison' : 'Le retrait'}</h2>
           <dl class="fiche">
             <div><dt>Jour</dt><dd class="fiche-fort">${jour(c.retrait.date) === WM.dateLongue(c.retrait.date) ? WM.dateLongue(c.retrait.date) : `${jour(c.retrait.date)}, ${WM.dateLongue(c.retrait.date)}`}</dd></div>
-            <div><dt>Heure</dt><dd class="fiche-fort">${heure(c.retrait.heure)}</dd></div>
-            <div><dt>Adresse</dt><dd>Boulangerie W&amp;M<br>1 rue de Sainte-Geneviève<br>91240 Saint-Michel-sur-Orge<br><a class="lien" href="${ADRESSE_CARTE}" target="_blank" rel="noopener">Ouvrir l’itinéraire<span class="sr"> (nouvel onglet)</span></a></dd></div>
+            <div><dt>Heure</dt><dd class="fiche-fort">${livree(c) ? 'vers ' : ''}${heure(c.retrait.heure)}</dd></div>
+            ${livree(c) && c.livraison ? `<div><dt>Livrée à</dt><dd>${esc(c.livraison.adresse)}<br>${esc(c.livraison.cp)} ${esc(c.livraison.ville)}${c.livraison.instructions ? `<br><span class="sourd">${esc(c.livraison.instructions)}</span>` : ''}</dd></div>`
+            : `<div><dt>Adresse</dt><dd>Boulangerie W&amp;M<br>1 rue de Sainte-Geneviève<br>91240 Saint-Michel-sur-Orge<br><a class="lien" href="${ADRESSE_CARTE}" target="_blank" rel="noopener">Ouvrir l’itinéraire<span class="sr"> (nouvel onglet)</span></a></dd></div>`}
             <div><dt>Au nom de</dt><dd>${esc(c.client.nom)}<br><span class="sourd">${esc(c.client.tel)}</span></dd></div>
             <div><dt>Paiement</dt><dd>${esc(pay.titre)}${pay.detail ? `<br><span class="sourd">${esc(pay.detail)}</span>` : ''}</dd></div>
             ${c.note ? `<div><dt>Votre mot</dt><dd>${esc(c.note)}</dd></div>` : ''}
@@ -309,6 +321,7 @@
         <section class="ticket" aria-labelledby="ticketTitre" ${a(6)}>
           <h2 class="t3" id="ticketTitre">${pluriel(nbArticles(c), 'article')}</h2>
           <ul class="ticket-lignes">${c.lignes.map(l => { const s = photo(l.id); return `<li>${s ? `<img src="${esc(s)}" alt="" width="56" height="70" loading="lazy">` : '<span class="sans-photo"></span>'}<span class="ticket-nom"><b>${esc(l.nom)}</b>${l.parfum ? `<span class="ticket-parfum">${esc(l.parfum)}</span>` : ''}<span class="sourd">${l.qte}${NB}×${NB}${WM.euro(l.prix)}</span></span><span class="prix">${WM.euro(l.prix * l.qte)}</span></li>`; }).join('')}</ul>
+          ${c.frais ? `<p class="ticket-total frais"><span>Livraison</span><b>${WM.euro(c.frais)}</b></p>` : ''}
           <p class="ticket-total"><span>Total</span><b>${WM.euro(c.total)}</b></p>
           <div class="rang actions">
             <button class="bouton plein" type="button" data-action="recommander" data-id="${esc(c.id)}">Commander à nouveau</button>
@@ -382,7 +395,7 @@
   function poserFrises(animer) {
     $$('[data-frise]', vue).forEach(ol => {
       const c = WM.commande(ol.dataset.frise); if (!c) return;
-      const idx = ETAPES.findIndex(e => e[0] === c.etat), cle = ol.dataset.frise + (ol.classList.contains('compacte') ? ':c' : '');
+      const idx = etapesDe(c).findIndex(e => e[0] === c.etat), cle = ol.dataset.frise + (ol.classList.contains('compacte') ? ':c' : '');
       const depuis = animer ? -1 : (friseVue[cle] ?? idx);
       const poser = (n, d) => $$('li', ol).forEach((li, i) => {
         li.style.setProperty('--d', (Math.max(0, i - Math.max(d, 0)) * .28 + (animer ? .5 : 0)).toFixed(2) + 's');
@@ -390,7 +403,7 @@
         if (i === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
         $('[data-sr]', li).textContent = i < n ? ' (terminée)' : i === n ? ' (étape actuelle)' : ' (à venir)';
       });
-      ol.classList.toggle('finie', c.etat === 'retiree');
+      ol.classList.toggle('finie', WM.TERMINE.includes(c.etat));
       if (depuis !== idx) { poser(depuis, depuis); void ol.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => poser(idx, depuis))); }
       else poser(idx, idx);
       friseVue[cle] = idx;
@@ -430,7 +443,7 @@
   }
 
   function annoncer(c) {
-    const m = { recue: `La commande ${c.id} est reçue.`, preparation: `La commande ${c.id} est maintenant en préparation.`, prete: `La commande ${c.id} est prête${FINE}: elle vous attend à la boutique.`, retiree: `La commande ${c.id} est retirée.`, annulee: `La commande ${c.id} est annulée.` }[c.etat];
+    const m = { recue: `La commande ${c.id} est reçue.`, preparation: `La commande ${c.id} est maintenant en préparation.`, prete: livree(c) ? `La commande ${c.id} est prête, le livreur la prend en charge.` : `La commande ${c.id} est prête${FINE}: elle vous attend à la boutique.`, en_livraison: `La commande ${c.id} est en route.`, livree: `La commande ${c.id} est livrée.`, retiree: `La commande ${c.id} est retirée.`, annulee: `La commande ${c.id} est annulée.` }[c.etat];
     toast(m);
   }
 

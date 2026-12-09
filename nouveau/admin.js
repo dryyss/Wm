@@ -14,11 +14,11 @@
 
   const vue = $('#vue'), dlg = $('#dialogue'), pan = $('#panneau'), toastEl = $('#toast');
   const VUES_NOMS = ['commandes', 'produits', 'creneaux', 'clients', 'chiffres'];
-  const COURS = ['recue', 'preparation', 'prete'];
-  const SUIVANT = { recue: 'preparation', preparation: 'prete', prete: 'retiree' };
-  const VERBE = { recue: 'Lancer la préparation', preparation: 'Marquer prête', prete: 'Remettre au client' };
-  const FAIT = { preparation: 'passe en préparation', prete: 'est prête', retiree: 'est remise au client' };
-  const VIDE = { recue: 'Rien à lancer pour l’instant.', preparation: 'Aucune préparation en cours.', prete: 'Aucune commande en attente de retrait.' };
+  const COURS = ['recue', 'preparation', 'prete', 'en_livraison'];
+  const verbe = c => ({ recue: 'Lancer la préparation', preparation: 'Marquer prête', prete: WM.modeDe(c) === 'livraison' ? 'Confier au livreur' : 'Remettre au client', en_livraison: 'Marquer livrée' }[c.etat]);
+  const FAIT = { preparation: 'passe en préparation', prete: 'est prête', retiree: 'est remise au client', en_livraison: 'part en livraison', livree: 'est livrée' };
+  const VIDE = { recue: 'Rien à lancer pour l’instant.', preparation: 'Aucune préparation en cours.', prete: 'Rien n’attend le client ni le livreur.', en_livraison: 'Aucun livreur sur la route.' };
+  const TYPES = [['', 'Tout'], ['retrait', 'Retraits'], ['livraison', 'Livraisons']];
   const JOURS = [[1, 'Lun', 'lundi'], [2, 'Mar', 'mardi'], [3, 'Mer', 'mercredi'], [4, 'Jeu', 'jeudi'], [5, 'Ven', 'vendredi'], [6, 'Sam', 'samedi'], [0, 'Dim', 'dimanche']];
 
   /* ---------- Dates, nombres ---------- */
@@ -37,7 +37,7 @@
   /* ---------- État de l'interface ---------- */
   const ui = {
     vue: 'commandes',
-    cmd: { mode: 'cours', onglet: 'recue', q: '', hDate: '', hEtat: '' },
+    cmd: { mode: 'cours', onglet: 'recue', q: '', hDate: '', hEtat: '', type: '' },
     prod: { q: '', filtre: 'tout' },
     cren: { date: auj() },
     cli: { q: '', tri: 'depense', sens: -1 },
@@ -192,27 +192,31 @@
 
   function ticket(c) {
     const neuve = ui.nouvelles.has(c.id), tard = quand(c) < Date.now();
-    const drapeau = neuve ? '<span class="drapeau neuf">Nouvelle</span>' : tard ? `<span class="drapeau tard">${c.etat === 'prete' ? 'Client attendu' : 'En retard'}</span>` : '';
+    const livre = WM.modeDe(c) === 'livraison', a = c.livraison;
+    const drapeau = neuve ? '<span class="drapeau neuf">Nouvelle</span>' : tard ? `<span class="drapeau tard">${c.etat === 'prete' ? (livre ? 'À faire partir' : 'Client attendu') : c.etat === 'en_livraison' ? 'Livraison attendue' : 'En retard'}</span>` : '';
+    const lieu = livre && a ? `<div class="ticket-adresse"><span class="mode-badge livraison">Livraison</span><p>${e(a.adresse)}<br>${e(a.cp)} ${e(a.ville)}${a.instructions ? `<i>${e(a.instructions)}</i>` : ''}</p><a class="lien" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(`${a.adresse}, ${a.cp} ${a.ville}`)}" target="_blank" rel="noopener">Itinéraire<span class="sr"> vers ${e(a.adresse)} (nouvel onglet)</span></a></div>` : '<p class="ticket-mode"><span class="mode-badge">Retrait en boutique</span></p>';
     return `<li class="ticket${neuve ? ' nouvelle' : ''}" data-cle="${e(c.id)}" data-flip="${e(c.id)}" data-etat="${c.etat}">
-      <article aria-label="Commande ${e(c.id)}, retrait ${e(jourCourt(c.retrait.date).toLowerCase())} à ${e(heureFr(c.retrait.heure))}">
+      <article aria-label="Commande ${e(c.id)}, ${livre ? 'livraison' : 'retrait'} ${e(jourCourt(c.retrait.date).toLowerCase())} à ${e(heureFr(c.retrait.heure))}">
         <header class="ticket-tete">
           <p class="ticket-heure">${e(heureFr(c.retrait.heure))}</p>
           <p class="ticket-num"><b>${e(c.id)}</b><span>${e(jourCourt(c.retrait.date))}</span>${drapeau}</p>
         </header>
         <p class="ticket-client"><b>${e(c.client.nom)}</b>${telLien(c.client.tel)}</p>
+        ${lieu}
         <ul class="ticket-lignes">${c.lignes.map(l => `<li><b>${l.qte}</b><i aria-hidden="true">×</i><span>${e(l.nom)}${parfum(l)}</span></li>`).join('')}</ul>
         ${c.note ? `<p class="ticket-note"><span>Note du client</span>${e(c.note)}</p>` : ''}
         ${paiement(c)}
         <div class="ticket-actions">
-          <button type="button" class="bouton plein grand" data-act="avancer" data-id="${e(c.id)}">${VERBE[c.etat]}<span class="sr"> la commande ${e(c.id)}</span></button>
-          <button type="button" class="discret" data-act="annuler" data-id="${e(c.id)}">Annuler<span class="sr"> la commande ${e(c.id)}</span></button>
+          <button type="button" class="bouton plein grand" data-act="avancer" data-id="${e(c.id)}">${verbe(c)}<span class="sr"> la commande ${e(c.id)}</span></button>
+          ${c.etat === 'en_livraison' ? '' : `<button type="button" class="discret" data-act="annuler" data-id="${e(c.id)}">Annuler<span class="sr"> la commande ${e(c.id)}</span></button>`}
         </div>
       </article>
     </li>`;
   }
 
   function vueCommandes() {
-    const u = ui.cmd, toutes = WM.commandes(), q = u.q;
+    const u = ui.cmd, tout = WM.commandes(), q = u.q, toutes = u.type ? tout.filter(c => WM.modeDe(c) === u.type) : tout;
+    const nbType = t => tout.filter(c => COURS.includes(c.etat) && (!t || WM.modeDe(c) === t)).length;
     const actives = toutes.filter(c => COURS.includes(c.etat)).sort(parRetrait);
     const passees = toutes.filter(c => !COURS.includes(c.etat));
     const prochaine = actives.find(c => c.etat !== 'prete');
@@ -223,6 +227,8 @@
         <div><p class="repere">${e(WM.dateLongue(new Date()))}</p><h1 class="t2" tabindex="-1">Le passe</h1><p class="resume">${resume}</p></div>
         <div class="vue-outils">
           <div class="champ recherche"><label for="q-cmd">Chercher une commande</label><input id="q-cmd" type="search" data-q="cmd" value="${e(q)}" placeholder="Numéro ou nom" autocomplete="off" enterkeyhint="search"></div>
+          <button type="button" class="bouton plein simuler" data-act="simuler">Simuler une commande</button>
+          <div class="segments" role="group" aria-label="Type de commande">${TYPES.map(([t, l]) => `<button type="button" data-act="type" data-type="${t}" aria-pressed="${u.type === t}">${l} <span>${nbType(t)}</span></button>`).join('')}</div>
           <div class="segments" role="group" aria-label="Commandes affichées">
             <button type="button" data-act="mode" data-mode="cours" aria-pressed="${u.mode === 'cours'}">En cours <span data-compte="cours">${actives.length}</span></button>
             <button type="button" data-act="mode" data-mode="histo" aria-pressed="${u.mode === 'histo'}">Historique <span>${passees.length}</span></button>
@@ -237,24 +243,24 @@
         <div class="filtres" data-cle="hf">
           <div class="champ"><label for="h-date">Jour de retrait</label><input id="h-date" type="date" data-h="date" value="${e(u.hDate)}"></div>
           <div class="champ"><label for="h-etat">État</label><select id="h-etat" data-h="etat">
-            <option value=""${!u.hEtat ? ' selected' : ''}>Retirées et annulées</option><option value="retiree"${u.hEtat === 'retiree' ? ' selected' : ''}>Retirées</option><option value="annulee"${u.hEtat === 'annulee' ? ' selected' : ''}>Annulées</option></select></div>
+            <option value=""${!u.hEtat ? ' selected' : ''}>Terminées et annulées</option><option value="retiree"${u.hEtat === 'retiree' ? ' selected' : ''}>Retirées</option><option value="livree"${u.hEtat === 'livree' ? ' selected' : ''}>Livrées</option><option value="annulee"${u.hEtat === 'annulee' ? ' selected' : ''}>Annulées</option></select></div>
           <button type="button" class="bouton petit" data-act="h-jour" data-date="${auj()}">Voir aujourd’hui</button>
           <button type="button" class="bouton petit" data-act="h-jour" data-date=""${u.hDate ? '' : ' disabled'}>Voir toutes les dates</button>
         </div>
-        ${liste.length ? `<p class="compte-liste">${pluriel(liste.length, 'commande', 'commandes')} · ${WM.euro(liste.filter(c => c.etat === 'retiree').reduce((s, c) => s + c.total, 0))} encaissés</p>
+        ${liste.length ? `<p class="compte-liste">${pluriel(liste.length, 'commande', 'commandes')} · ${WM.euro(liste.filter(c => WM.TERMINE.includes(c.etat)).reduce((s, c) => s + c.total, 0))} encaissés</p>
         <div class="defile"><table class="table" data-cle="ht">
-          <caption class="sr">Historique des commandes retirées et annulées</caption>
-          <thead><tr><th scope="col">Commande</th><th scope="col">Retrait</th><th scope="col">Client</th><th scope="col">Contenu</th><th scope="col" class="num">Total</th><th scope="col">État</th><th scope="col">Paiement</th></tr></thead>
+          <caption class="sr">Historique des commandes terminées et annulées</caption>
+          <thead><tr><th scope="col">Commande</th><th scope="col">Jour</th><th scope="col">Client</th><th scope="col">Contenu</th><th scope="col" class="num">Total</th><th scope="col">État</th><th scope="col">Paiement</th></tr></thead>
           <tbody>${liste.map(c => `<tr data-cle="${e(c.id)}">
             <th scope="row" data-l="Commande">${e(c.id)}</th>
-            <td data-l="Retrait">${e(jourCourt(c.retrait.date))}, ${e(heureFr(c.retrait.heure))}</td>
+            <td data-l="Jour">${e(jourCourt(c.retrait.date))}, ${e(heureFr(c.retrait.heure))}<br><small class="sourd">${c.mode === 'livraison' ? `Livraison · ${e(c.livraison.ville)}` : 'Retrait'}</small></td>
             <td data-l="Client"><span>${e(c.client.nom)}<br>${telLien(c.client.tel)}</span></td>
             <td data-l="Contenu"><ul class="contenu">${c.lignes.map(l => `<li>${l.qte}${NB}×${NB}${e(l.nom)}${parfum(l)}</li>`).join('')}</ul></td>
             <td data-l="Total" class="num">${WM.euro(c.total)}</td>
             <td data-l="État"><span class="etiquette ${c.etat}">${WM.ETATS_NOMS[c.etat]}</span></td>
             <td data-l="Paiement">${{ payee: c.paiement.mode === 'carte' ? 'Carte' : 'Sur place', remboursee: 'Carte remboursée', annulee: 'Rien encaissé', a_payer: 'À encaisser' }[c.paiement.statut] || ''}</td>
           </tr>`).join('')}</tbody></table></div>`
-        : `<div class="vide"><h2 class="t3">${filtre ? 'Aucune commande ne correspond.' : 'L’historique est vide.'}</h2><p class="sourd">${filtre ? 'Élargissez la recherche, changez de jour ou revenez à toutes les dates.' : 'Les commandes retirées ou annulées seront rangées ici.'}</p>${filtre ? '<button type="button" class="bouton" data-act="h-raz">Effacer les filtres</button>' : ''}</div>`}
+        : `<div class="vide"><h2 class="t3">${filtre ? 'Aucune commande ne correspond.' : 'L’historique est vide.'}</h2><p class="sourd">${filtre ? 'Élargissez la recherche, changez de jour ou revenez à toutes les dates.' : 'Les commandes retirées, livrées ou annulées seront rangées ici.'}</p>${filtre ? '<button type="button" class="bouton" data-act="h-raz">Effacer les filtres</button>' : ''}</div>`}
       </section>`;
     }
 
@@ -277,14 +283,14 @@
   }
 
   function avancer(id) {
-    const c = WM.commande(id); if (!c || !SUIVANT[c.etat]) return;
-    const avant = c.etat, apres = SUIVANT[avant], duAvant = c.paiement.statut === 'a_payer';
+    const c = WM.commande(id), apres = c && WM.suivant(c); if (!apres) return;
+    const avant = c.etat, duAvant = c.paiement.statut === 'a_payer', fini = WM.TERMINE.includes(apres);
     ui.nouvelles.delete(id);
     focusApres = `[data-act="avancer"][data-id="${id}"]`;
     try { WM.changerEtat(id, apres); } catch (err) { return oups(err); }
     // Défaire : impossible proprement après un encaissement (le magasin ne sait pas « dés-encaisser »).
-    const defaire = apres === 'retiree' && duAvant ? null : () => { try { focusApres = `[data-act="avancer"][data-id="${id}"]`; WM.changerEtat(id, avant); toast(`${id} revient à l’état « ${WM.ETATS_NOMS[avant]} ».`); } catch (err) { oups(err); } };
-    toast(`${id} ${FAIT[apres]}${apres === 'retiree' && duAvant ? ` · ${WM.euro(c.total)} encaissés` : ''}.`, defaire ? { action: defaire, libelle: 'Défaire' } : {});
+    const defaire = fini && duAvant ? null : () => { try { focusApres = `[data-act="avancer"][data-id="${id}"]`; WM.changerEtat(id, avant); toast(`${id} revient à l’état « ${WM.ETATS_NOMS[avant]} ».`); } catch (err) { oups(err); } };
+    toast(`${id} ${FAIT[apres]}${fini && duAvant ? ` · ${WM.euro(c.total)} encaissés` : ''}.`, defaire ? { action: defaire, libelle: 'Défaire' } : {});
   }
   async function annuler(id) {
     const c = WM.commande(id); if (!c) return;
@@ -473,7 +479,34 @@
           ${date === auj() && cren.length ? `<p class="aide">Aujourd’hui, les créneaux passés ou à moins de ${r.delaiMinutes}${NB}min ne sont plus proposés.</p>` : ''}
         </section>
       </div>
+      ${blocLivraison()}
     </section>`;
+  }
+  function blocLivraison() {
+    const lv = WM.livraison(), r = WM.reglages();
+    const h = (de, a, sel) => { let s = ''; for (let i = de; i <= a; i++) s += `<option value="${i}"${i === sel ? ' selected' : ''}>${i}${NB}h</option>`; return s; };
+    const auj = WM.commandes().filter(c => WM.modeDe(c) === 'livraison' && c.retrait.date === WM.dateISO(new Date()) && c.etat !== 'annulee');
+    return `<section class="livr-reglages" data-cle="livr" aria-labelledby="livr-titre">
+        <div class="ouverture ${lv.active ? 'oui' : 'non'}">
+          <div><h2 class="t3" id="livr-titre">Livraison à domicile</h2><p>${lv.active ? `Proposée aux clients de ${lv.codesPostaux.length} codes postaux. ${pluriel(auj.length, 'livraison prévue', 'livraisons prévues')} aujourd’hui.` : 'Désactivée : les clients ne voient que le retrait en boutique.'}</p></div>
+          <button type="button" class="bascule grande" role="switch" aria-checked="${lv.active}" data-act="livr-active"><span class="bascule-piste" aria-hidden="true"><i></i></span><span class="bascule-mot">Livraison proposée</span></button>
+        </div>
+        <form class="reglages livr-grille" novalidate>
+          <div class="champ"><label for="l-frais">Frais de livraison (€)</label><input id="l-frais" type="text" inputmode="decimal" data-livr="frais" value="${prixSaisi(lv.frais)}" autocomplete="off"></div>
+          <div class="champ"><label for="l-gratuit">Offerte dès (€)</label><input id="l-gratuit" type="text" inputmode="decimal" data-livr="gratuitDes" value="${prixSaisi(lv.gratuitDes)}" autocomplete="off"></div>
+          <div class="champ"><label for="l-debut">Première livraison</label><select id="l-debut" data-livr="debut">${h(r.ouverture, lv.fin - 1, lv.debut)}</select></div>
+          <div class="champ"><label for="l-fin">Dernière livraison avant</label><select id="l-fin" data-livr="fin">${h(lv.debut + 1, r.fermeture, lv.fin)}</select></div>
+          <div class="champ livr-cp"><label for="l-cp">Codes postaux livrés</label><input id="l-cp" type="text" data-livr="codesPostaux" value="${e(lv.codesPostaux.join(', '))}" aria-describedby="l-cp-aide" autocomplete="off"><p class="aide" id="l-cp-aide">Séparés par des virgules. Les autres clients ne peuvent que retirer en boutique.</p></div>
+        </form>
+      </section>`;
+  }
+  function majLivr(t) {
+    const k = t.dataset.livr, lv = WM.livraison();
+    let v;
+    if (k === 'codesPostaux') { v = [...new Set(t.value.split(/[\s,;]+/).filter(x => /^\d{5}$/.test(x)))]; if (!v.length) { t.value = lv.codesPostaux.join(', '); return toast('Indiquez au moins un code postal à 5 chiffres.', { erreur: true }); } }
+    else if (k === 'debut' || k === 'fin') v = +t.value;
+    else { v = Math.round(nombre(t.value) * 100) / 100; if (!Number.isFinite(v) || v < 0) { t.value = prixSaisi(lv[k]); return toast('Montant illisible. Saisissez par exemple 4,90.', { erreur: true }); } }
+    WM.majLivraison({ [k]: v }); toast('Réglage de livraison enregistré.');
   }
   function majReglage(cle, valeur) {
     let n = Math.round(nombre(valeur));
@@ -608,6 +641,9 @@
     'cli-raz': () => { ui.cli.q = ''; focusApres = '#q-cli'; rendre(); $('#q-cli').value = ''; },
     'voir-ruptures': () => { ui.prod.filtre = 'ruptures'; ui.prod.q = ''; },
     reinit: () => reinitialiser(),
+    type: b => { ui.cmd.type = b.dataset.type; rendre(); },
+    simuler: () => { WM.simulerCommande(); Object.assign(ui.cmd, { mode: 'cours', onglet: 'recue', q: '' }); rendre(); },
+    'livr-active': () => { const a = !WM.livraison().active; WM.majLivraison({ active: a }); toast(a ? 'La livraison à domicile est proposée.' : 'La livraison à domicile est désactivée.'); },
   };
   document.addEventListener('click', ev => {
     const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
@@ -633,6 +669,7 @@
         const r = WM.majProduit(p.id, { prix: n }); t.value = prixSaisi(r.prix);
         if (r.prix !== p.prix) toast(`${p.nom} : ${WM.euro(r.prix)}.`, { action: () => WM.majProduit(p.id, { prix: p.prix }), libelle: `Revenir à ${WM.euro(p.prix)}` });
       }
+      else if (t.dataset.livr) majLivr(t);
       else if (t.dataset.reglage) { majReglage(t.dataset.reglage, t.value); if (t.tagName === 'INPUT') t.value = WM.reglages()[t.dataset.reglage]; }
       else if (t.dataset.jour != null) { const n = +t.dataset.jour, s = new Set(WM.reglages().joursFermes); t.checked ? s.add(n) : s.delete(n); WM.majReglages({ joursFermes: [...s].sort() }); toast(`${JOURS.find(j => j[0] === n)[2]} : ${t.checked ? 'fermé' : 'ouvert'}.`.replace(/^./, c => c.toUpperCase())); }
       else if (t.dataset.h === 'date') { ui.cmd.hDate = t.value; rendre(); }
@@ -673,7 +710,7 @@
       });
       const n = neuves.filter(c => c.etat === 'recue');
       if (n.length) {
-        const c = n[n.length - 1], msg = n.length > 1 ? `${n.length} nouvelles commandes à lancer.` : `Nouvelle commande ${c.id} : retrait ${jourCourt(c.retrait.date).toLowerCase()} à ${heureFr(c.retrait.heure)}.`;
+        const c = n[n.length - 1], msg = n.length > 1 ? `${n.length} nouvelles commandes à lancer.` : `Nouvelle commande ${c.id} : ${WM.modeDe(c) === 'livraison' ? 'livraison' : 'retrait'} ${jourCourt(c.retrait.date).toLowerCase()} à ${heureFr(c.retrait.heure)}.`;
         const ici = ui.vue === 'commandes' && ui.cmd.mode === 'cours' && (ui.cmd.onglet === 'recue' || innerWidth >= 900) && !ui.cmd.q;
         toast(msg, ici ? {} : { libelle: 'Voir', action: () => { Object.assign(ui.cmd, { mode: 'cours', onglet: 'recue', q: '' }); if (ui.vue !== 'commandes') location.hash = '#/commandes'; else rendre(); } });
         annoncer(msg);

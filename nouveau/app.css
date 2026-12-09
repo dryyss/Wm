@@ -92,6 +92,8 @@ button{cursor:pointer}
 .etiquette.prete{color:#14532d;background:#d3f0dc}
 .etiquette.retiree{color:var(--sourd);background:transparent}
 .etiquette.annulee{color:var(--alerte);background:#fde3e0}
+.etiquette.en_livraison{color:#123f6b;background:#d6e6f7}
+.etiquette.livree{color:var(--sourd);background:transparent}
 
 /* Surfaces */
 .carte{background:var(--papier);border:1px solid var(--trait);padding:clamp(1rem,2vw,1.6rem)}

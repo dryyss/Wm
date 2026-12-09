@@ -410,7 +410,11 @@
     },
     carteCvc: v => (/^\d{3,4}$/.test(v.trim()) ? '' : 'Le cryptogramme comporte 3 ou 4 chiffres, au dos de la carte.'),
     carteNom: v => (v.trim() ? '' : 'Indiquez le nom inscrit sur la carte.'),
+    adresse: v => (v.trim().length > 4 ? '' : 'Indiquez le numéro et la rue, par exemple 12 rue de la Montagne.'),
+    cp: v => (!/^\d{5}$/.test(v.trim()) ? 'Le code postal compte 5 chiffres.' : WM.livrable(v) ? '' : `Nous ne livrons pas encore ce code postal. Codes desservis${NB}: ${WM.livraison().codesPostaux.join(', ')}. Le retrait en boutique reste possible.`),
+    ville: v => (v.trim() ? '' : 'Indiquez la ville.'),
   };
+  const livre = () => brouillon.livr === 'livraison';
   const champ = (id, libelle, attrs, aide = '') => `<div class="champ" data-champ="${id}">
       <label for="${id}">${libelle}</label>
       <input id="${id}" name="${id}" ${attrs} aria-describedby="${aide ? id + '-aide ' : ''}${id}-err">
@@ -433,17 +437,23 @@
   }
   function rendreCreneaux() {
     const zone = $('#creneaux'); if (!zone) return;
-    const liste = WM.creneaux(brouillon.date);
+    const liste = WM.creneaux(brouillon.date, livre() ? 'livraison' : 'retrait');
     if (!liste.some(c => c.heure === brouillon.heure && c.restant > 0)) brouillon.heure = '';
     zone.innerHTML = liste.map(c => `<label class="tuile"><input type="radio" name="heure" value="${c.heure}"${c.restant < 1 ? ' disabled' : ''}${c.heure === brouillon.heure ? ' checked' : ''}><span>${heureFr(c.heure)}${c.restant < 1 ? '<small>complet</small>' : ''}</span></label>`).join('');
   }
   function majRecap() {
     const zone = $('#recap'); if (!zone) return;
-    const lignes = WM.panier(), { total } = WM.totalPanier();
+    const lignes = WM.panier(), sousTotal = WM.totalPanier().total, frais = livre() ? WM.fraisLivraison(sousTotal) : 0, total = Math.round((sousTotal + frais) * 100) / 100, lv = WM.livraison();
+    const quand = brouillon.date && brouillon.heure ? `${esc(WM.dateLongue(brouillon.date))} à ${heureFr(brouillon.heure)}` : '';
     zone.innerHTML = `<h2 class="t3" id="recapTitre">Votre commande</h2>
       <ul class="recap-lignes">${lignes.map(l => `<li><img src="${esc(l.img)}" alt="" width="472" height="834"><span>${l.qte} × ${esc(l.nom)}${l.parfum ? `<small>${esc(l.parfum)}</small>` : ''}</span><span class="prix">${WM.euro(l.total)}</span></li>`).join('')}</ul>
+      ${livre() ? `<p class="recap-sous"><span>Sous-total</span><span class="prix">${WM.euro(sousTotal)}</span></p>
+      <p class="recap-sous"><span>Livraison</span><span class="prix">${frais ? WM.euro(frais) : 'Offerte'}</span></p>
+      ${frais ? `<p class="recap-offerte">Livraison offerte dès ${WM.euro(lv.gratuitDes)}, plus que ${WM.euro(lv.gratuitDes - sousTotal)}.</p>` : ''}` : ''}
       <p class="recap-total"><span>Total</span><span class="prix">${WM.euro(total)}</span></p>
-      <p class="recap-retrait">${brouillon.date && brouillon.heure ? `Retrait ${esc(WM.dateLongue(brouillon.date))} à ${heureFr(brouillon.heure)}, 1 rue de Sainte-Geneviève.` : 'Retrait en boutique, 1 rue de Sainte-Geneviève. Choisissez un jour et une heure.'}</p>
+      <p class="recap-retrait">${livre()
+        ? (quand ? `Livraison ${quand}${brouillon.adresse ? `, ${esc(brouillon.adresse)}${brouillon.ville ? ', ' + esc(brouillon.ville) : ''}` : ''}.` : 'Livraison à domicile. Choisissez un jour et une heure.')
+        : (quand ? `Retrait ${quand}, 1 rue de Sainte-Geneviève.` : 'Retrait en boutique, 1 rue de Sainte-Geneviève. Choisissez un jour et une heure.')}</p>
       <button type="button" class="lien" data-ouvrir-panier>Modifier le panier</button>`;
     const b = $('#valider');
     if (b && !enCours) b.textContent = brouillon.mode === 'carte' ? `Payer ${WM.euro(total)}` : 'Confirmer la commande';
@@ -466,18 +476,37 @@
       vue.innerHTML = `<section class="page-simple"><div class="vide"><p class="repere">Commande</p><h1 class="t2" tabindex="-1">${ouverte ? 'Aucun créneau libre pour le moment' : 'La commande en ligne est fermée pour le moment'}</h1><p>Votre panier est conservé. Vous pouvez aussi passer directement en boutique, du lundi au samedi, 6${NB}h – 21${NB}h.</p><a class="bouton plein" href="#/">Revenir à la boutique</a></div></section>`;
       return;
     }
-    brouillon = { mode: 'carte', note: '', ...lireBrouillon() };
+    brouillon = { mode: 'carte', note: '', livr: 'retrait', ...lireBrouillon() };
+    const lv = WM.livraison(); if (!lv.active) brouillon.livr = 'retrait';
     if (u) { brouillon.nom = brouillon.nom || u.nom; brouillon.email = brouillon.email || u.email; brouillon.tel = brouillon.tel || fmtTel(u.tel || ''); }
     if (!jours.some(j => j.date === brouillon.date)) { brouillon.date = jours[0].date; brouillon.heure = ''; }
     vue.innerHTML = `
       <section class="commande">
         <header class="commande-tete">
           <a class="lien" href="#/"><span aria-hidden="true">←</span> Revenir à la boutique</a>
-          <h1 class="t1" tabindex="-1">Votre retrait</h1>
+          <h1 class="t1" tabindex="-1">Votre commande</h1>
         </header>
         <form class="commande-form" id="formCommande" novalidate>
+          ${lv.active ? `<fieldset class="etape" id="etapeMode">
+            <legend><span class="repere">Réception</span><span class="t2">Retrait ou livraison${FINE}?</span></legend>
+            <div class="etape-corps">
+              <div class="tuiles modes" role="radiogroup" aria-label="Mode de réception">
+                <label class="tuile mode"><input type="radio" name="livr" value="retrait"${!livre() ? ' checked' : ''}><span><b>Retrait en boutique</b><i>Gratuit. 1 rue de Sainte-Geneviève, Saint-Michel-sur-Orge.</i></span></label>
+                <label class="tuile mode"><input type="radio" name="livr" value="livraison"${livre() ? ' checked' : ''}><span><b>Livraison à domicile</b><i>${WM.euro(lv.frais)}, offerte dès ${WM.euro(lv.gratuitDes)}. De ${lv.debut}${NB}h à ${lv.fin}${NB}h, autour de Saint-Michel.</i></span></label>
+              </div>
+              <div class="adresse-champs" id="adresseChamps"${livre() ? '' : ' hidden'}>
+                ${champ('adresse', 'Adresse', `type="text" autocomplete="street-address" value="${esc(brouillon.adresse || '')}"`)}
+                <div class="grille-2">
+                  ${champ('cp', 'Code postal', `type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" value="${esc(brouillon.cp || '')}"`, `Livré${NB}: ${lv.codesPostaux.join(', ')}.`)}
+                  ${champ('ville', 'Ville', `type="text" autocomplete="address-level2" value="${esc(brouillon.ville || '')}"`)}
+                </div>
+                <div class="champ"><label for="instr">Étage, code, interphone <span class="facultatif">(facultatif)</span></label><input id="instr" name="instr" type="text" maxlength="120" value="${esc(brouillon.instr || '')}"></div>
+              </div>
+            </div>
+          </fieldset>` : ''}
+
           <fieldset class="etape" id="etapeRetrait">
-            <legend><span class="repere">Retrait</span><span class="t2">Quand passez-vous${FINE}?</span></legend>
+            <legend><span class="repere" id="etapeQuandRepere">${livre() ? 'Livraison' : 'Retrait'}</span><span class="t2" id="etapeQuandTitre">${livre() ? `Quand vous livre-t-on${FINE}?` : `Quand passez-vous${FINE}?`}</span></legend>
             <div class="etape-corps">
               <div class="groupe" role="radiogroup" aria-labelledby="jourLib">
                 <p class="libelle" id="jourLib">Jour</p>
@@ -488,7 +517,7 @@
                 <div class="tuiles heures" id="creneaux"></div>
                 <p class="erreur" id="heure-err" hidden></p>
               </div>
-              <p class="sourd">Votre boîte vous attend à la boutique, 1 rue de Sainte-Geneviève, 91240 Saint-Michel-sur-Orge.</p>
+              <p class="sourd" id="etapeQuandAide">${livre() ? 'Le livreur vous appelle quelques minutes avant d’arriver.' : 'Votre boîte vous attend à la boutique, 1 rue de Sainte-Geneviève, 91240 Saint-Michel-sur-Orge.'}</p>
             </div>
           </fieldset>
 
@@ -510,7 +539,7 @@
             <div class="etape-corps">
               <div class="tuiles modes" role="radiogroup" aria-label="Mode de paiement">
                 <label class="tuile mode"><input type="radio" name="mode" value="carte"${brouillon.mode === 'carte' ? ' checked' : ''}><span><b>Carte bancaire</b><i>Réglé maintenant, il ne reste qu’à passer.</i></span></label>
-                <label class="tuile mode"><input type="radio" name="mode" value="surplace"${brouillon.mode !== 'carte' ? ' checked' : ''}><span><b>Payer sur place au retrait</b><i>Carte ou espèces, en boutique.</i></span></label>
+                <label class="tuile mode"><input type="radio" name="mode" value="surplace"${brouillon.mode !== 'carte' ? ' checked' : ''}><span><b id="surplaceTitre">${livre() ? 'Payer à la livraison' : 'Payer sur place au retrait'}</b><i id="surplaceAide">${livre() ? 'Carte ou espèces, au livreur.' : 'Carte ou espèces, en boutique.'}</i></span></label>
               </div>
               <div class="carte-champs" id="carteChamps"${brouillon.mode === 'carte' ? '' : ' hidden'}>
                 ${champ('carteNum', 'Numéro de carte', 'type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23"')}
@@ -543,7 +572,8 @@
       if (t.name === 'jour') { brouillon.date = t.value; rendreCreneaux(); erreurChamp('heure', ''); }
       else if (t.name === 'heure') { brouillon.heure = t.value; erreurChamp('heure', ''); }
       else if (t.name === 'mode') { brouillon.mode = t.value; majModePaiement(); }
-      else if (['nom', 'email', 'tel', 'note'].includes(t.name)) brouillon[t.name] = t.value;
+      else if (t.name === 'livr') { brouillon.livr = t.value; majModeLivraison(); }
+      else if (['nom', 'email', 'tel', 'note', 'adresse', 'cp', 'ville', 'instr'].includes(t.name)) brouillon[t.name] = t.value;
       if (REGLES[t.name] && $(`[data-champ="${t.name}"]`).classList.contains('invalide')) erreurChamp(t.name, '');
       garderBrouillon(); majRecap(); alerteCommande('');
     });
@@ -559,10 +589,22 @@
     });
     form.addEventListener('submit', soumettre);
   }
+  // retrait ou livraison : adresse, libellés et créneaux suivent le choix
+  function majModeLivraison() {
+    const l = livre();
+    $('#adresseChamps').hidden = !l;
+    $('#etapeQuandRepere').textContent = l ? 'Livraison' : 'Retrait';
+    $('#etapeQuandTitre').textContent = l ? `Quand vous livre-t-on${FINE}?` : `Quand passez-vous${FINE}?`;
+    $('#etapeQuandAide').textContent = l ? 'Le livreur vous appelle quelques minutes avant d’arriver.' : 'Votre boîte vous attend à la boutique, 1 rue de Sainte-Geneviève, 91240 Saint-Michel-sur-Orge.';
+    $('#surplaceTitre').textContent = l ? 'Payer à la livraison' : 'Payer sur place au retrait';
+    $('#surplaceAide').textContent = l ? 'Carte ou espèces, au livreur.' : 'Carte ou espèces, en boutique.';
+    if (!l) ['adresse', 'cp', 'ville'].forEach(id => erreurChamp(id, ''));
+    rendreCreneaux(); majModePaiement();
+  }
   function majModePaiement() {
     const carteMode = brouillon.mode === 'carte';
     $('#carteChamps').hidden = !carteMode;
-    $('#finAide').textContent = carteMode ? 'Paiement simulé : rien n’est débité.' : 'Vous réglerez en boutique au moment du retrait.';
+    $('#finAide').textContent = carteMode ? 'Paiement simulé : rien n’est débité.' : livre() ? 'Vous réglerez au livreur.' : 'Vous réglerez en boutique au moment du retrait.';
     majRecap();
   }
   function attente(oui) {
@@ -579,13 +621,13 @@
     if (enCours) return;
     alerteCommande('');
     const carteMode = brouillon.mode === 'carte';
-    const ids = ['nom', 'email', 'tel', ...(carteMode ? ['carteNum', 'carteExp', 'carteCvc', 'carteNom'] : [])];
+    const ids = [...(livre() ? ['adresse', 'cp', 'ville'] : []), 'nom', 'email', 'tel', ...(carteMode ? ['carteNum', 'carteExp', 'carteCvc', 'carteNom'] : [])];
     const rates = ids.filter(id => !validerChamp(id));
     const sansHeure = !brouillon.heure;
-    erreurChamp('heure', sansHeure ? 'Choisissez l’heure à laquelle vous passerez.' : '');
+    erreurChamp('heure', sansHeure ? (livre() ? 'Choisissez l’heure de livraison.' : 'Choisissez l’heure à laquelle vous passerez.') : '');
     if (sansHeure) { $('#etapeRetrait').scrollIntoView({ block: 'start', behavior: reduit.matches ? 'auto' : 'smooth' }); ($('#creneaux input:not(:disabled)') || $('#valider')).focus({ preventScroll: true }); return; }
     if (rates.length) { $('#' + rates[0]).focus(); return; }
-    const c = WM.creneaux(brouillon.date).find(x => x.heure === brouillon.heure);
+    const c = WM.creneaux(brouillon.date, livre() ? 'livraison' : 'retrait').find(x => x.heure === brouillon.heure);
     if (!c || c.restant < 1) { rendreCreneaux(); majRecap(); erreurChamp('heure', 'Ce créneau vient d’être pris. Choisissez-en un autre.'); $('#etapeRetrait').scrollIntoView({ block: 'start' }); return; }
     const court = WM.panier().find(l => dansPanier(l.id) > l.stock);
     if (court) { alerteCommande(`Il ne reste que ${court.stock} × ${court.nom} en vitrine. Ajustez votre panier, le reste de la commande est conservé.`); return; }
@@ -608,7 +650,8 @@
     }
     enCours = true;
     try {
-      const cmd = WM.passerCommande({ client: { nom: brouillon.nom, email: brouillon.email, tel: brouillon.tel }, retrait: { date: brouillon.date, heure: brouillon.heure }, paiement, note: brouillon.note || '' });
+      const cmd = WM.passerCommande({ client: { nom: brouillon.nom, email: brouillon.email, tel: brouillon.tel }, retrait: { date: brouillon.date, heure: brouillon.heure }, paiement, note: brouillon.note || '',
+        mode: livre() ? 'livraison' : 'retrait', livraison: livre() ? { adresse: brouillon.adresse, cp: brouillon.cp, ville: brouillon.ville, instructions: brouillon.instr || '' } : null });
       try { sessionStorage.removeItem(BROUILLON); } catch {}
       enCours = false;
       location.hash = '#/merci/' + encodeURIComponent(cmd.id);
@@ -634,19 +677,21 @@
     const p = c.paiement, prenom = c.client.nom.trim().split(/\s+/)[0];
     const paie = p.mode === 'carte'
       ? `Payée par carte${p.carte4 ? ` se terminant par ${esc(p.carte4)}` : ''}.${p.ref ? ` Référence ${esc(p.ref)}.` : ''}`
-      : `À régler en boutique au retrait${NB}: ${WM.euro(c.total)}.`;
+      : `À régler ${c.mode === 'livraison' ? 'au livreur' : 'en boutique au retrait'}${NB}: ${WM.euro(c.total)}.`;
+    const livree = c.mode === 'livraison', adr = c.livraison;
     vue.innerHTML = `
       <section class="merci" style="--fond:${t.c};--encre:${t.e}">
         <div class="merci-haut">
           <p class="repere">Commande reçue</p>
           <h1 class="merci-num" tabindex="-1"><span class="sr">Commande numéro </span>${esc(c.id)}</h1>
-          <p class="merci-phrase">Merci ${esc(prenom)}. On vous attend ${esc(WM.dateLongue(c.retrait.date))} à ${heureFr(c.retrait.heure)}.</p>
-          <p class="note-main merci-note" aria-hidden="true">donnez ce numéro au comptoir</p>
+          <p class="merci-phrase">Merci ${esc(prenom)}. ${livree ? `On vous livre ${esc(WM.dateLongue(c.retrait.date))} vers ${heureFr(c.retrait.heure)}.` : `On vous attend ${esc(WM.dateLongue(c.retrait.date))} à ${heureFr(c.retrait.heure)}.`}</p>
+          <p class="note-main merci-note" aria-hidden="true">${livree ? 'le livreur vous appelle avant d’arriver' : 'donnez ce numéro au comptoir'}</p>
           ${premier ? `<figure class="merci-photo${premier.petite ? ' petite' : ''}"><img src="${esc(premier.img)}" alt="" width="472" height="834"></figure>` : ''}
         </div>
         <div class="merci-bas">
           <dl class="merci-infos">
-            <div><dt>Retrait</dt><dd>${esc(WM.dateLongue(c.retrait.date))}, ${heureFr(c.retrait.heure)}<br>1 rue de Sainte-Geneviève, 91240 Saint-Michel-sur-Orge</dd></div>
+            ${livree ? `<div><dt>Livraison</dt><dd>${esc(WM.dateLongue(c.retrait.date))}, vers ${heureFr(c.retrait.heure)}<br>${esc(adr.adresse)}, ${esc(adr.cp)} ${esc(adr.ville)}${adr.instructions ? `<br>${esc(adr.instructions)}` : ''}</dd></div>`
+              : `<div><dt>Retrait</dt><dd>${esc(WM.dateLongue(c.retrait.date))}, ${heureFr(c.retrait.heure)}<br>1 rue de Sainte-Geneviève, 91240 Saint-Michel-sur-Orge</dd></div>`}
             <div><dt>Paiement</dt><dd>${paie}</dd></div>
             <div><dt>Au nom de</dt><dd>${esc(c.client.nom)}<br>${esc(c.client.tel)}</dd></div>
             ${c.note ? `<div><dt>Votre mot</dt><dd>${esc(c.note)}</dd></div>` : ''}
@@ -654,6 +699,7 @@
           <div class="merci-recap">
             <h2 class="t3">Dans votre boîte</h2>
             <ul>${c.lignes.map(l => `<li><span>${l.qte} × ${esc(l.nom)}${l.parfum ? `<small>${esc(l.parfum)}</small>` : ''}</span><span class="prix">${WM.euro(l.prix * l.qte)}</span></li>`).join('')}</ul>
+            ${c.frais ? `<p class="recap-sous"><span>Livraison</span><span class="prix">${WM.euro(c.frais)}</span></p>` : ''}
             <p class="recap-total"><span>Total</span><span class="prix">${WM.euro(c.total)}</span></p>
           </div>
           <p class="merci-actions"><a class="bouton plein" href="compte.html#/commande/${encodeURIComponent(c.id)}">Suivre ma commande</a><a class="bouton" href="#/">Retourner à la boutique</a></p>

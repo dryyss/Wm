@@ -269,7 +269,7 @@ strong,b{font-weight:500}
 @media (max-width:560px){.fiche>div{grid-template-columns:1fr;gap:.35rem}.actions .bouton{flex:1 1 100%}}
 
 /* Frise de suivi : quatre repères carrés reliés par un trait qui se dessine */
-.frise{--pt:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.frise{--pt:14px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .frise li{position:relative;display:grid;align-content:start;gap:.3rem;padding:calc(var(--pt) + .95rem) .9rem 0 0}
 .frise li::before,.frise li::after{content:"";position:absolute;left:calc(var(--pt) + 6px);right:6px;top:calc(var(--pt)/2 - 1px);height:2px}
 .frise li::before{background:var(--trait)}
@@ -292,7 +292,7 @@ strong,b{font-weight:500}
 .frise.finie li.ici .frise-nom{background-image:linear-gradient(var(--ok),var(--ok))}
 .frise.compacte .frise-nom{font-size:.98rem}
 @media (max-width:640px){
-  .frise{grid-template-columns:1fr}
+  .frise{grid-auto-flow:row;grid-template-columns:1fr}
   .frise li{min-height:3.5rem;padding:0 0 1.2rem calc(var(--pt) + 1.1rem)}
   .frise.compacte li{min-height:2.7rem;padding-bottom:.9rem}
   .frise li:last-child{min-height:0;padding-bottom:0}

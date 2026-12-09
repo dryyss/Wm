@@ -263,6 +263,11 @@ html.fige{overflow:hidden}
 .recap-total{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding-top:.9rem;border-top:1px solid currentColor;font:500 .74rem/1 var(--texte);letter-spacing:.16em;text-transform:uppercase}
 .recap-total .prix{font-size:1.9rem;letter-spacing:-.02em}
 .recap-retrait{font-size:.95rem;color:color-mix(in srgb,var(--ivoire) 82%,transparent)}
+.recap-sous{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;width:100%;font-size:.95rem}
+.recap-sous .prix{font-size:1.1rem}
+.recap-offerte{width:100%;font-size:.85rem;color:color-mix(in srgb,var(--ivoire) 72%,transparent)}
+.adresse-champs{display:grid;gap:1rem;margin-top:1.2rem}
+.adresse-champs[hidden]{display:none}
 .recap .lien{min-height:44px;padding-inline:0;color:var(--or-clair)}
 @media (max-width:900px){
   .commande{grid-template-columns:minmax(0,1fr);grid-template-areas:"tete" "recap" "form"}

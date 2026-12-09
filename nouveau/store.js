@@ -92,8 +92,14 @@
     noel: { parfums: ['Bonhomme de neige', 'Pomme de pin', 'Boule étoile rouge', 'Boule étoile orange', 'Champignon'], infos: 'En décembre seulement.' },
     'gateau-roses': { infos: 'Saint-Valentin et sur commande.' },
   };
-  const ETATS = ['recue', 'preparation', 'prete', 'retiree', 'annulee'];
-  const ETATS_NOMS = { recue: 'Reçue', preparation: 'En préparation', prete: 'Prête', retiree: 'Retirée', annulee: 'Annulée' };
+  const ETATS = ['recue', 'preparation', 'prete', 'en_livraison', 'retiree', 'livree', 'annulee'];
+  const ETATS_NOMS = { recue: 'Reçue', preparation: 'En préparation', prete: 'Prête', en_livraison: 'En livraison', retiree: 'Retirée', livree: 'Livrée', annulee: 'Annulée' };
+  // Parcours d'une commande selon son mode. Une commande sans mode (anciennes données) est un retrait.
+  const ETAPES = { retrait: ['recue', 'preparation', 'prete', 'retiree'], livraison: ['recue', 'preparation', 'prete', 'en_livraison', 'livree'] };
+  const modeDe = c => (c && c.mode === 'livraison' ? 'livraison' : 'retrait');
+  const TERMINE = ['retiree', 'livree'];
+  // Livraison à domicile : réglages par défaut, complétés par etat.reglages.livraison (les anciennes données n'en ont pas).
+  const LIVRAISON = { active: true, frais: 4.9, gratuitDes: 40, debut: 10, fin: 20, codesPostaux: ['91240', '91700', '91180', '91290', '91390', '91360', '91170', '91600'] };
   const REGLAGES = { ouverture: 6, fermeture: 21, pasMinutes: 30, capaciteParCreneau: 6, joursFermes: [0], delaiMinutes: 45, codeAdmin: 'wm2026', boutiqueOuverte: true };
 
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -108,12 +114,18 @@
     const cl = { id: 'c1', nom: 'Camille Démonstration', email: 'demo@wm.test', tel: '06 00 00 00 00', mdp: hache('demo1234'), points: 0, creeLe: Date.now() - 6 * 864e5 };
     e.clients.push(cl);
     const ex = [[5, 'retiree', [['pomme', 2], ['flan-vanille', 1]], '10:30'], [3, 'retiree', [['coffret', 1]], '16:00'], [2, 'retiree', [['mangue', 1], ['citron', 1], ['rolls', 2]], '08:00'],
-      [1, 'retiree', [['cheesecake', 2]], '12:30'], [1, 'retiree', [['buns', 2], ['beignets', 3]], '13:00'], [0, 'prete', [['framboise', 3]], '11:00'], [0, 'preparation', [['pomme', 1], ['coco', 1], ['cafe', 1]], '15:30'], [0, 'recue', [['sandwich', 1], ['eclairs', 2]], '17:00']];
-    ex.forEach(([jours, etat, lignes, heure], i) => {
+      [1, 'retiree', [['cheesecake', 2]], '12:30'], [1, 'retiree', [['buns', 2], ['beignets', 3]], '13:00'], [0, 'prete', [['framboise', 3]], '11:00'], [0, 'preparation', [['pomme', 1], ['coco', 1], ['cafe', 1]], '15:30'], [0, 'recue', [['sandwich', 1], ['eclairs', 2]], '17:00'],
+      // livraisons d'exemple : une livrée hier, une en route, une prête à partir, une à préparer
+      [1, 'livree', [['gateau-roses', 1]], '18:00', 'L'], [0, 'en_livraison', [['coffret', 1], ['rolls', 2]], '12:00', 'L'], [0, 'prete', [['entremets', 4]], '14:30', 'L'], [0, 'recue', [['tiramisu', 3], ['cookies', 4]], '18:30', 'L']];
+    const ADRESSES = [{ adresse: '12 rue de la Montagne', cp: '91240', ville: 'Saint-Michel-sur-Orge', instructions: 'Interphone 3B' }, { adresse: '4 allée des Tilleuls', cp: '91700', ville: 'Sainte-Geneviève-des-Bois', instructions: '' }, { adresse: '27 avenue Gabriel Péri', cp: '91180', ville: 'Saint-Germain-lès-Arpajon', instructions: 'Laisser au gardien si absent' }, { adresse: '8 rue Jean Jaurès', cp: '91290', ville: 'Arpajon', instructions: '' }];
+    let nL = 0;
+    ex.forEach(([jours, etat, lignes, heure, type], i) => {
       const d = new Date(Date.now() - jours * 864e5);
       const l = lignes.map(([id, qte]) => { const p = produits.find(x => x.id === id); return p.parfums.length ? { id, nom: p.nom, prix: p.prix, qte, parfum: p.parfums[0] } : { id, nom: p.nom, prix: p.prix, qte }; });
-      const total = rond(l.reduce((s, x) => s + x.prix * x.qte, 0));
-      e.commandes.push({ id: 'WM-' + (++e.compteur), lignes: l, total, etat, paiement: { mode: i % 3 ? 'carte' : 'surplace', statut: i % 3 || etat === 'retiree' ? 'payee' : 'a_payer', ref: i % 3 ? 'DEMO-' + (7000 + i) : null },
+      const sousTotal = rond(l.reduce((s, x) => s + x.prix * x.qte, 0)), livre = type === 'L';
+      const frais = livre && sousTotal < LIVRAISON.gratuitDes ? LIVRAISON.frais : 0, total = rond(sousTotal + frais);
+      e.commandes.push({ id: 'WM-' + (++e.compteur), lignes: l, sousTotal, frais, total, etat, mode: livre ? 'livraison' : 'retrait', livraison: livre ? { ...ADRESSES[nL++ % ADRESSES.length] } : null,
+        paiement: { mode: i % 3 ? 'carte' : 'surplace', statut: i % 3 || TERMINE.includes(etat) ? 'payee' : 'a_payer', ref: i % 3 ? 'DEMO-' + (7000 + i) : null },
         client: { nom: i % 2 ? cl.nom : 'Passage sans compte', email: i % 2 ? cl.email : 'invite@wm.test', tel: cl.tel }, clientId: i % 2 ? cl.id : null, retrait: { date: iso(d), heure }, note: '', creeLe: d.getTime(), exemple: true });
       if (i % 2) cl.points += Math.floor(total);
     });
@@ -133,14 +145,18 @@
   const produitBrut = id => etat.produits.find(p => p.id === id);
   const cleLigne = l => l.parfum ? `${l.id}|${l.parfum}` : l.id;
 
-  /* ---------- Créneaux de retrait ---------- */
-  function creneaux(dateISO) {
-    const r = etat.reglages, [a, m, j] = dateISO.split('-').map(Number), jour = new Date(a, m - 1, j);
+  const reglagesLivraison = () => ({ ...LIVRAISON, ...(etat.reglages.livraison || {}) });
+  const fraisLivraison = sousTotal => { const lv = reglagesLivraison(); return sousTotal >= lv.gratuitDes ? 0 : lv.frais; };
+
+  /* ---------- Créneaux de retrait ou de livraison ---------- */
+  function creneaux(dateISO, mode = 'retrait') {
+    const r = etat.reglages, lv = reglagesLivraison(), [a, m, j] = dateISO.split('-').map(Number), jour = new Date(a, m - 1, j);
     if (r.joursFermes.includes(jour.getDay())) return [];
     const limite = Date.now() + r.delaiMinutes * 6e4, liste = [];
     for (let min = r.ouverture * 60; min < r.fermeture * 60; min += r.pasMinutes) {
       const h = Math.floor(min / 60), mm = min % 60, quand = new Date(a, m - 1, j, h, mm).getTime();
       if (quand < limite) continue;
+      if (mode === 'livraison' && (h < lv.debut || h >= lv.fin)) continue;
       const heure = `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
       const pris = etat.commandes.filter(c => c.etat !== 'annulee' && c.retrait.date === dateISO && c.retrait.heure === heure).length;
       liste.push({ heure, restant: Math.max(0, r.capaciteParCreneau - pris) });
@@ -149,7 +165,15 @@
   }
 
   const WM = {
-    ETATS, ETATS_NOMS,
+    ETATS, ETATS_NOMS, ETAPES, TERMINE,
+    /* Livraison : mode d'une commande ('retrait' ou 'livraison'), étapes de son parcours, réglages et frais. */
+    modeDe,
+    etapes: c => ETAPES[modeDe(c)].slice(),
+    suivant: c => { const l = ETAPES[modeDe(c)], i = l.indexOf(c.etat); return i >= 0 && i < l.length - 1 ? l[i + 1] : null; },
+    livraison: () => copie(reglagesLivraison()),
+    fraisLivraison,
+    livrable: cp => reglagesLivraison().codesPostaux.includes(String(cp || '').trim()),
+    majLivraison(patch) { etat.reglages.livraison = { ...reglagesLivraison(), ...patch }; ecrire(); return copie(etat.reglages.livraison); },
     /* Abonnement aux changements (panier, commandes, stock… y compris depuis un autre onglet). Renvoie la fonction de désabonnement. */
     on(f) { ecouteurs.add(f); return () => ecouteurs.delete(f); },
     euro: n => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(n),
@@ -229,23 +253,60 @@
     /* ---------- Commandes ----------
        passerCommande({ client:{nom,email,tel}, retrait:{date,heure}, paiement:{mode:'carte'|'surplace', ref, carte4}, note })
        Vérifie le stock et le créneau, décrémente le stock, vide le panier. Lève une Error (message en français) sinon. */
-    passerCommande({ client, retrait, paiement, note = '' }) {
+    passerCommande({ client, retrait, paiement, note = '', mode = 'retrait', livraison = null }) {
       const lignes = this.panier();
       if (!lignes.length) erreur('Votre panier est vide.');
       if (!etat.reglages.boutiqueOuverte) erreur('La commande en ligne est momentanément fermée.');
       if (!client || !client.nom?.trim() || !/^\S+@\S+\.\S+$/.test(client.email || '') || !(client.tel || '').replace(/\D/g, '').match(/^\d{10}$/)) erreur('Nom, e-mail et téléphone (10 chiffres) sont nécessaires pour le retrait.');
-      const c = creneaux(retrait.date).find(x => x.heure === retrait.heure);
+      const livre = mode === 'livraison';
+      if (livre) {
+        const lv = reglagesLivraison();
+        if (!lv.active) erreur('La livraison n’est pas proposée en ce moment. Choisissez le retrait en boutique.');
+        if (!livraison || !livraison.adresse?.trim() || !livraison.ville?.trim()) erreur('Indiquez l’adresse et la ville de livraison.');
+        if (!lv.codesPostaux.includes((livraison.cp || '').trim())) erreur('Nous ne livrons pas encore ce code postal. Choisissez le retrait en boutique.');
+      }
+      const c = creneaux(retrait.date, livre ? 'livraison' : 'retrait').find(x => x.heure === retrait.heure);
       if (!c || c.restant < 1) erreur('Ce créneau vient d’être pris. Choisissez-en un autre.');
       const parProduit = {}; lignes.forEach(l => { parProduit[l.id] = (parProduit[l.id] || 0) + l.qte; });
       for (const l of lignes) if (parProduit[l.id] > l.stock) erreur(`Il ne reste que ${l.stock} × ${l.nom}. Ajustez votre panier.`);
       lignes.forEach(l => { produitBrut(l.id).stock -= l.qte; });
-      const total = rond(lignes.reduce((s, x) => s + x.total, 0)), carte = paiement.mode === 'carte';
-      const cmd = { id: 'WM-' + (++etat.compteur), lignes: lignes.map(({ id, nom, prix, qte, parfum }) => (parfum ? { id, nom, prix, qte, parfum } : { id, nom, prix, qte })), total, etat: 'recue',
+      const sousTotal = rond(lignes.reduce((s, x) => s + x.total, 0)), frais = livre ? fraisLivraison(sousTotal) : 0;
+      const total = rond(sousTotal + frais), carte = paiement.mode === 'carte';
+      const cmd = { id: 'WM-' + (++etat.compteur), lignes: lignes.map(({ id, nom, prix, qte, parfum }) => (parfum ? { id, nom, prix, qte, parfum } : { id, nom, prix, qte })), sousTotal, frais, total, etat: 'recue',
+        mode: livre ? 'livraison' : 'retrait', livraison: livre ? { adresse: livraison.adresse.trim(), cp: livraison.cp.trim(), ville: livraison.ville.trim(), instructions: (livraison.instructions || '').trim() } : null,
         paiement: { mode: carte ? 'carte' : 'surplace', statut: carte ? 'payee' : 'a_payer', ref: carte ? paiement.ref : null, carte4: carte ? paiement.carte4 : null },
         client: { nom: client.nom.trim(), email: client.email.trim(), tel: client.tel.trim() }, clientId: etat.session, retrait: { ...retrait }, note: note.trim(), creeLe: Date.now() };
       etat.commandes.push(cmd);
       const u = etat.clients.find(x => x.id === etat.session); if (u) u.points += Math.floor(total);
       etat.panier = []; ecrire();
+      return copie(cmd);
+    },
+    /* Démonstration : fabrique une commande crédible (client, produits, créneau proche) sans toucher au panier.
+       opts.mode : 'retrait' | 'livraison' (au hasard sinon). Renvoie la commande créée. */
+    simulerCommande(opts = {}) {
+      const hasard = a => a[Math.floor(Math.random() * a.length)], lv = reglagesLivraison();
+      const dispo = etat.produits.filter(p => p.actif && p.stock > 0).sort(() => Math.random() - .5);
+      if (!dispo.length) erreur('Plus aucun produit en stock : impossible de simuler une commande.');
+      const livre = opts.mode ? opts.mode === 'livraison' : lv.active && Math.random() < .45;
+      if (livre && !lv.active) erreur('La livraison est désactivée dans les réglages.');
+      let date = null, heure = null;
+      for (let i = 0; i < 8 && !heure; i++) { const d = iso(new Date(Date.now() + i * 864e5)), l = creneaux(d, livre ? 'livraison' : 'retrait').filter(c => c.restant); if (l.length) { date = d; heure = hasard(l.slice(0, 4)).heure; } }
+      if (!heure) erreur('Aucun créneau libre dans les prochains jours.');
+      const lignes = dispo.slice(0, 1 + Math.floor(Math.random() * 3)).map(p => {
+        const qte = Math.min(p.stock, 1 + Math.floor(Math.random() * 3)); p.stock -= qte;
+        return p.parfums.length ? { id: p.id, nom: p.nom, prix: p.prix, qte, parfum: hasard(p.parfums) } : { id: p.id, nom: p.nom, prix: p.prix, qte };
+      });
+      const NOMS = ['Inès Moreau', 'Lucas Bernard', 'Chloé Petit', 'Yanis Haddad', 'Léa Fontaine', 'Hugo Martin', 'Sarah Lemoine', 'Nathan Diallo', 'Emma Rousseau', 'Karim Benali'];
+      const RUES = ['rue de la Montagne', 'allée des Tilleuls', 'avenue Gabriel Péri', 'rue Jean Jaurès', 'rue des Écoles', 'boulevard de la Paix', 'rue Pasteur'];
+      const VILLES = { '91240': 'Saint-Michel-sur-Orge', '91700': 'Sainte-Geneviève-des-Bois', '91180': 'Saint-Germain-lès-Arpajon', '91290': 'Arpajon', '91390': 'Morsang-sur-Orge', '91360': 'Villemoisson-sur-Orge', '91170': 'Viry-Châtillon', '91600': 'Savigny-sur-Orge' };
+      const nom = hasard(NOMS), cp = hasard(lv.codesPostaux), carte = Math.random() < .6;
+      const sousTotal = rond(lignes.reduce((s, x) => s + x.prix * x.qte, 0)), frais = livre ? fraisLivraison(sousTotal) : 0, total = rond(sousTotal + frais);
+      const cmd = { id: 'WM-' + (++etat.compteur), lignes, sousTotal, frais, total, etat: 'recue', mode: livre ? 'livraison' : 'retrait',
+        livraison: livre ? { adresse: `${1 + Math.floor(Math.random() * 60)} ${hasard(RUES)}`, cp, ville: VILLES[cp] || 'Saint-Michel-sur-Orge', instructions: Math.random() < .4 ? hasard(['Interphone au nom de ' + nom.split(' ')[1], '2e étage, porte gauche', 'Sonner deux fois']) : '' } : null,
+        paiement: { mode: carte ? 'carte' : 'surplace', statut: carte ? 'payee' : 'a_payer', ref: carte ? 'DEMO-' + Math.floor(1e5 + Math.random() * 9e5) : null, carte4: carte ? String(1000 + Math.floor(Math.random() * 9000)) : null },
+        client: { nom, email: nom.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(' ', '.') + '@exemple.fr', tel: '06 ' + Array.from({ length: 4 }, () => String(Math.floor(Math.random() * 100)).padStart(2, '0')).join(' ') },
+        clientId: null, retrait: { date, heure }, note: Math.random() < .3 ? hasard(['Bougie « 30 » si possible', 'C’est pour un anniversaire', 'Sans plateau, merci']) : '', creeLe: Date.now(), exemple: true, simulee: true };
+      etat.commandes.push(cmd); ecrire();
       return copie(cmd);
     },
     /* filtre : { etat, clientId, date } — triées de la plus récente à la plus ancienne */
@@ -255,13 +316,14 @@
       const c = etat.commandes.find(x => x.id === id) || erreur('Commande introuvable.');
       if (!ETATS.includes(nouvel)) erreur('État inconnu.');
       if (nouvel === 'annulee') return this.annulerCommande(id);
-      c.etat = nouvel; if (nouvel === 'retiree') c.paiement.statut = 'payee';
+      if (!ETAPES[modeDe(c)].includes(nouvel)) erreur(modeDe(c) === 'livraison' ? 'Une livraison ne passe pas par cet état.' : 'Un retrait ne passe pas par cet état.');
+      c.etat = nouvel; if (TERMINE.includes(nouvel)) c.paiement.statut = 'payee';
       ecrire(); return copie(c);
     },
     /* Annule, remet les articles en stock et marque un paiement carte comme remboursé. */
     annulerCommande(id) {
       const c = etat.commandes.find(x => x.id === id) || erreur('Commande introuvable.');
-      if (c.etat === 'retiree') erreur('Une commande retirée ne peut plus être annulée.');
+      if (TERMINE.includes(c.etat)) erreur(c.etat === 'livree' ? 'Une commande livrée ne peut plus être annulée.' : 'Une commande retirée ne peut plus être annulée.');
       if (c.etat === 'annulee') return copie(c);
       c.lignes.forEach(l => { const p = produitBrut(l.id); if (p) p.stock += l.qte; });
       if (c.paiement.statut === 'payee') c.paiement.statut = 'remboursee'; else c.paiement.statut = 'annulee';
@@ -311,7 +373,10 @@
       const ventes = {}; ok.forEach(c => c.lignes.forEach(l => { ventes[l.id] = ventes[l.id] || { id: l.id, nom: l.nom, qte: 0, total: 0 }; ventes[l.id].qte += l.qte; ventes[l.id].total = rond(ventes[l.id].total + l.qte * l.prix); }));
       const sem = jours.reduce((s, j) => s + j.total, 0), nb = jours.reduce((s, j) => s + j.commandes, 0);
       return { caJour: jours[6].total, commandesJour: jours[6].commandes, caSemaine: rond(sem), commandesSemaine: nb, panierMoyen: nb ? rond(sem / nb) : 0,
-        aPreparer: etat.commandes.filter(c => c.etat === 'recue' || c.etat === 'preparation').length, retraitsDuJour: etat.commandes.filter(c => c.retrait.date === auj && c.etat !== 'annulee').length,
+        aPreparer: etat.commandes.filter(c => c.etat === 'recue' || c.etat === 'preparation').length,
+        retraitsDuJour: etat.commandes.filter(c => c.retrait.date === auj && c.etat !== 'annulee' && modeDe(c) === 'retrait').length,
+        livraisonsDuJour: etat.commandes.filter(c => c.retrait.date === auj && c.etat !== 'annulee' && modeDe(c) === 'livraison').length,
+        enRoute: etat.commandes.filter(c => c.etat === 'en_livraison').length,
         ruptures: etat.produits.filter(p => p.actif && p.stock === 0).length, parJour: jours, top: Object.values(ventes).sort((a, b) => b.qte - a.qte).slice(0, 5) };
     },
     /* Remet toutes les données de démonstration à zéro. */

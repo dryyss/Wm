@@ -6,6 +6,7 @@
 [data-etat="recue"]{--e:var(--citron)}
 [data-etat="preparation"]{--e:var(--peche)}
 [data-etat="prete"]{--e:var(--pistache)}
+[data-etat="en_livraison"]{--e:#9cc3ea}
 body{min-height:100dvh}
 b,strong{font-weight:500}
 code{font:500 1em/1 ui-monospace,Consolas,monospace;padding:.15em .4em;background:var(--nuit);color:var(--citron)}
@@ -81,7 +82,7 @@ code{font:500 1em/1 ui-monospace,Consolas,monospace;padding:.15em .4em;backgroun
 
 /* ---------- 1. Le passe ---------- */
 .etats{display:none}
-.passe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.8rem,1.4vw,1.4rem);align-items:start}
+.passe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.8rem,1.4vw,1.4rem);align-items:start}
 .colonne-tete{position:sticky;top:var(--tete-h);z-index:5;display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:var(--e);color:var(--nuit)}
 .colonne-tete h2{font:560 1.2rem/1 var(--titre);letter-spacing:-.01em}
 .colonne-tete b{font:600 2rem/1 var(--titre);font-variant-numeric:tabular-nums}
@@ -115,18 +116,31 @@ code{font:500 1em/1 ui-monospace,Consolas,monospace;padding:.15em .4em;backgroun
 .paiement.ok{border:1px solid var(--ok);color:var(--ok)}
 .paiement.neutre{border:1px solid var(--trait);color:var(--sourd)}
 .ticket-actions{display:grid;justify-items:start;gap:.2rem}
+.mode-badge{display:inline-block;padding:.32rem .55rem;font:500 .66rem/1 var(--texte);letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--trait);color:var(--sourd)}
+.mode-badge.livraison{background:#123f6b;border-color:#123f6b;color:#fff}
+.ticket-adresse{display:grid;grid-template-columns:1fr auto;align-items:start;gap:.5rem .8rem;padding:.7rem .8rem;background:color-mix(in srgb,#9cc3ea 22%,var(--papier));border-left:4px solid #123f6b}
+.ticket-adresse .mode-badge{grid-column:1/-1;justify-self:start}
+.ticket-adresse p{line-height:1.35}
+.ticket-adresse i{display:block;margin-top:.25rem;font-style:normal;font-size:.9rem;color:var(--sourd)}
+.ticket-adresse .lien{align-self:end;white-space:nowrap}
+.v-commandes .vue-outils{flex-wrap:wrap}
+.simuler{white-space:nowrap}
+.livr-reglages{display:grid;gap:1rem;margin-top:clamp(2rem,4vw,3rem)}
+.livr-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem 1.2rem;align-items:start}
+.livr-cp{grid-column:1/-1}
+@media (min-width:900px) and (max-width:1250px){.ticket-heure{font-size:2.1rem}}
 .ticket.nouvelle{outline:3px solid var(--rouge);outline-offset:-3px}
 .ticket.nouvelle::after{content:"";position:absolute;inset:0;background:var(--citron);opacity:0;pointer-events:none;animation:eclat 1.1s ease-out 3}
 @keyframes eclat{0%{opacity:.55}100%{opacity:0}}
 
 @media (max-width:899px){
-  .etats{position:sticky;top:var(--tete-h);z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 calc(var(--marge)*-1) 1rem;padding:.5rem var(--marge);gap:.4rem;background:var(--fond)}
+  .etats{position:sticky;top:var(--tete-h);z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 calc(var(--marge)*-1) 1rem;padding:.5rem var(--marge);gap:.4rem;background:var(--fond)}
   .etats button{display:grid;justify-items:start;gap:.3rem;min-height:60px;padding:.55rem .65rem;border:1px solid var(--trait);border-bottom:5px solid var(--e);background:var(--papier);text-align:left;font:500 .82rem/1.1 var(--texte)}
   .etats button b{font:600 1.6rem/1 var(--titre);font-variant-numeric:tabular-nums}
   .etats button[aria-pressed="true"]{background:var(--e);border-color:var(--nuit);color:var(--nuit)}
   .passe{grid-template-columns:1fr}
   .colonne,.colonne-tete{display:none}
-  .passe[data-onglet="recue"] .colonne[data-etat="recue"],.passe[data-onglet="preparation"] .colonne[data-etat="preparation"],.passe[data-onglet="prete"] .colonne[data-etat="prete"]{display:block}
+  .passe[data-onglet="recue"] .colonne[data-etat="recue"],.passe[data-onglet="preparation"] .colonne[data-etat="preparation"],.passe[data-onglet="prete"] .colonne[data-etat="prete"],.passe[data-onglet="en_livraison"] .colonne[data-etat="en_livraison"]{display:block}
   .tickets{padding-top:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));align-items:start}
   .colonne-vide{margin-top:0}
   .v-commandes .vue-outils,.v-commandes .recherche{width:100%}
