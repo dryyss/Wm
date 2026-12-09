@@ -116,30 +116,43 @@
       <section class="affiche acces-affiche" style="--a-fond:var(--rouge);--a-encre:var(--ivoire)">
         <p class="repere" ${a(0)}>Mon compte</p>
         <h1 class="t1" id="titre" tabindex="-1">${lignes('On se', `connaît${FINE}?`)}</h1>
-        <p class="acces-texte" ${a(3)}>${r.motif ? `<strong>${r.motif}</strong> ` : ''}Avec un compte, vous suivez votre commande jusqu’au retrait, vous retrouvez les précédentes pour les recommander, et votre carte de fidélité se remplit toute seule.</p>
-        <figure class="acces-photo" ${a(4)}><img src="assets/photos/pomme.jpg" alt="" width="472" height="834"></figure>
-        <p class="note-main acces-note" aria-hidden="true" ${a(6)}>ceci n’est pas une pomme</p>
+        ${r.motif ? `<p class="acces-motif" ${a(2)}>${r.motif}</p>` : ''}
+        <ol class="acces-plus" ${a(3)}>
+          <li><span>01</span>Suivez votre commande jusqu’au retrait.</li>
+          <li><span>02</span>Recommandez vos pièces préférées en un geste.</li>
+          <li><span>03</span>Votre carte de fidélité se remplit toute seule.</li>
+        </ol>
+        <div class="acces-eventail" aria-hidden="true" ${a(4)}>
+          <figure><img src="assets/photos/mangue.jpg" alt="" width="472" height="834"></figure>
+          <figure><img src="assets/photos/pistache.jpg" alt="" width="472" height="834"></figure>
+          <figure><img src="assets/photos/pomme.jpg" alt="" width="472" height="834"></figure>
+          <p class="note-main acces-note">ceci n’est pas une pomme</p>
+        </div>
       </section>
       <section class="acces-formes" aria-label="Connexion ou création de compte">
-        <div class="onglets" role="tablist" aria-label="Accès au compte" ${a(2)}>
+        <div class="acces-carte">
+        <div class="onglets" role="tablist" aria-label="Accès au compte" data-actif="${co ? 'connexion' : 'inscription'}" ${a(2)}>
           <button type="button" role="tab" id="ongConnexion" aria-controls="panConnexion" aria-selected="${co}" ${co ? '' : 'tabindex="-1"'} data-action="onglet" data-onglet="connexion">Se connecter</button>
           <button type="button" role="tab" id="ongInscription" aria-controls="panInscription" aria-selected="${!co}" ${co ? 'tabindex="-1"' : ''} data-action="onglet" data-onglet="inscription">Créer un compte</button>
         </div>
         <div role="tabpanel" id="panConnexion" aria-labelledby="ongConnexion" ${co ? '' : 'hidden'}>
+          <div class="acces-accueil"><h2 class="t3">Bon retour parmi nous</h2><p class="sourd">Connectez-vous pour retrouver vos commandes et vos points.</p></div>
           <form id="formConnexion" class="forme" novalidate>
             <p class="forme-erreur" role="alert" hidden></p>
             <div class="champ"><label for="coEmail">Adresse e-mail</label>
-              <input id="coEmail" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required data-regle="email" aria-describedby="coEmail-e"><p class="erreur" id="coEmail-e" hidden></p></div>
+              <input id="coEmail" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required data-regle="email" aria-describedby="coEmail-e" placeholder="vous@exemple.fr"><p class="erreur" id="coEmail-e" hidden></p></div>
             ${champMdp('coMdp', 'Mot de passe', 'current-password')}
-            <button class="bouton plein" type="submit">Se connecter</button>
+            <button class="bouton plein" type="submit">Se connecter <span aria-hidden="true">→</span></button>
           </form>
+          <p class="bascule">Pas encore de compte ? <button type="button" class="lien" data-action="onglet" data-onglet="inscription" data-focus>Créer un compte</button></p>
           <aside class="essai">
-            <p class="repere">Pour essayer</p>
-            <p>Un compte de démonstration existe déjà, avec des commandes et des points&nbsp;: <b>demo@wm.test</b> et le mot de passe <b>demo1234</b>.</p>
-            <button class="bouton petit" type="button" data-action="remplir-demo">Remplir avec ce compte</button>
+            <div><p class="repere">Compte de démonstration</p>
+            <p><b>demo@wm.test</b> · <b>demo1234</b></p></div>
+            <button class="bouton petit" type="button" data-action="remplir-demo">Remplir</button>
           </aside>
         </div>
         <div role="tabpanel" id="panInscription" aria-labelledby="ongInscription" ${co ? 'hidden' : ''}>
+          <div class="acces-accueil"><h2 class="t3">Bienvenue chez W&amp;M</h2><p class="sourd">Une minute suffit, et votre premier fruit se pose dès la première commande.</p></div>
           <form id="formInscription" class="forme" novalidate>
             <p class="forme-erreur" role="alert" hidden></p>
             <div class="champ"><label for="inNom">Prénom et nom</label>
@@ -150,8 +163,10 @@
               <input id="inTel" name="tel" type="tel" autocomplete="tel" inputmode="tel" data-regle="tel" aria-describedby="inTel-e inTel-a">
               <p class="aide" id="inTel-a">Il vous sera demandé à chaque commande à retirer&nbsp;: autant le noter une fois.</p><p class="erreur" id="inTel-e" hidden></p></div>
             ${champMdp('inMdp', 'Mot de passe', 'new-password', '8 caractères au minimum.')}
-            <button class="bouton plein" type="submit">Créer mon compte</button>
+            <button class="bouton plein" type="submit">Créer mon compte <span aria-hidden="true">→</span></button>
           </form>
+          <p class="bascule">Déjà un compte ? <button type="button" class="lien" data-action="onglet" data-onglet="connexion" data-focus>Se connecter</button></p>
+        </div>
         </div>
       </section>
     </div>`;
@@ -498,6 +513,7 @@
   }
   function choisirOnglet(nom, focus) {
     onglet = nom;
+    const liste = $('.onglets', vue); if (liste) liste.dataset.actif = nom;
     $$('[role="tab"]', vue).forEach(t => {
       const oui = t.dataset.onglet === nom;
       t.setAttribute('aria-selected', String(oui)); t.tabIndex = oui ? 0 : -1;
@@ -545,7 +561,7 @@
     const b = e.target.closest('[data-action]'); if (!b) return;
     const action = b.dataset.action;
     if (action === 'voir-mdp') basculerMdp(b, b.getAttribute('aria-pressed') !== 'true');
-    else if (action === 'onglet') choisirOnglet(b.dataset.onglet);
+    else if (action === 'onglet') choisirOnglet(b.dataset.onglet, b.hasAttribute('data-focus'));
     else if (action === 'remplir-demo') {
       $('#coEmail').value = 'demo@wm.test'; $('#coMdp').value = 'demo1234';
       marquer($('#coEmail'), ''); marquer($('#coMdp'), ''); erreurForme($('#formConnexion'), '');

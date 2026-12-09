@@ -166,6 +166,10 @@ body.is-loading .hero-sat{clip-path:inset(0 0 100% 0)}
 
 .hero-bas{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:flex-end;gap:2rem}
 .hero-bas p{max-width:36ch;font-size:clamp(1.08rem,1.32vw,1.35rem);line-height:1.4;color:var(--encre);font-weight:400}
+.hero-texte{display:grid;justify-items:start;gap:1.2rem}
+.hero-catalogue{position:relative;z-index:4}
+.maison-actions{margin-top:clamp(.4rem,1.5vw,1.2rem)}
+@media (max-width:700px){.hero-catalogue,.maison-actions .bouton{width:100%}}
 .hero-commandes{display:flex;align-items:center;gap:1.2rem}
 .hero-commandes button{border:0;border-bottom:1px solid currentColor;background:none;color:inherit;font:500 .86rem var(--texte);padding:.6rem 0;min-height:44px;cursor:pointer}
 .hero-commandes button:hover{border-bottom-width:2px}
@@ -191,6 +195,37 @@ body.is-loading .hero-sat{clip-path:inset(0 0 100% 0)}
 .manifeste .mot.lu{opacity:1}
 .pastille-img{display:inline-block;width:1.3em;height:.86em;border-radius:3px;rotate:-3deg;background:var(--i) center 42%/cover;vertical-align:-.06em;margin:0 .08em;transform:scaleX(0);transform-origin:left;transition:transform 1s var(--doux)}
 .pastille-img.lu{transform:none}
+/* La maison : « de loin / de près », deux tirages face à face, puis les gestes */
+.maison{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1.6rem,3.4vw,3rem)}
+.maison .repere{padding-top:0}
+.maison-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.2rem,4vw,4.5rem);align-items:start}
+.maison-vue{margin:0;display:grid;gap:clamp(.9rem,1.6vw,1.4rem);width:min(100%,27rem)}
+.maison-vue:nth-child(2){justify-self:end}
+.maison-vue:nth-child(2){margin-top:clamp(3rem,12vw,11rem)}
+.maison-vue .cache{aspect-ratio:4/5}
+.maison-vue img{object-position:50% 55%}
+.maison-vue figcaption{display:grid;gap:.55rem}
+.maison-dist{display:flex;align-items:center;gap:.8rem;font:500 .72rem/1 var(--texte);letter-spacing:.22em;text-transform:uppercase;color:var(--sourd)}
+.maison-dist::before{content:"";width:2.2rem;height:1px;background:currentColor}
+.maison-phrase{font:400 clamp(1.9rem,3.8vw,4rem)/1 var(--titre);letter-spacing:-.03em}
+.maison-vue:nth-child(2) .ligne:nth-child(2)>span{transition-delay:.09s}
+.maison-gestes{list-style:none;margin:clamp(.5rem,3vw,3rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 var(--marge);border-top:1px solid var(--trait)}
+.maison-gestes li{display:grid;gap:.55rem;padding-top:1.1rem;font:400 clamp(1.15rem,1.7vw,1.6rem)/1.15 var(--titre);letter-spacing:-.015em}
+.maison-gestes span{font:500 .72rem/1 var(--texte);letter-spacing:.2em;color:var(--sourd)}
+@media (max-width:700px){
+  .maison{padding-bottom:clamp(3rem,10vw,5rem)}
+  .maison-duo{grid-template-columns:1fr;gap:2.6rem}
+  .maison-vue:nth-child(2){margin-top:0}
+  .maison-vue{width:100%}
+  /* au téléphone, les tirages s'allongent en largeur pour laisser la phrase lisible juste dessous */
+  .maison-vue .cache{aspect-ratio:5/4}
+  .maison-vue:nth-child(2) .cache{width:86%;justify-self:end}
+  .maison-vue:nth-child(2) figcaption{justify-items:end;text-align:right}
+  .maison-vue:nth-child(2) .maison-dist{flex-direction:row-reverse}
+  .maison-phrase{font-size:clamp(2rem,9.6vw,2.9rem)}
+  .maison-gestes{grid-template-columns:1fr 1fr;gap:0 1.2rem}
+  .maison-gestes li{padding:1rem 0;border-bottom:1px solid var(--trait);font-size:1.15rem}
+}
 .chiffres{grid-column:2;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--marge);margin-top:clamp(3.5rem,8vw,7rem);border-top:1px solid var(--trait)}
 .chiffres li{padding-top:1.4rem;display:grid;gap:.8rem}
 .chiffres b{font:400 clamp(2.8rem,6vw,6rem)/1 var(--titre);letter-spacing:-.03em;font-variant-numeric:lining-nums}
@@ -385,14 +420,8 @@ body.is-loading .hero .note{opacity:0}
   .marque{gap:.5rem}.marque span{font-size:.64rem;letter-spacing:.1em}.etat{font-size:.63rem;letter-spacing:.08em}
   .tete{gap:.6rem}.tete-fin{gap:.7rem}.tete-compte{display:none}
   .tete .tete-boutique{min-height:44px;padding:0 .8rem;font-size:.66rem;letter-spacing:.12em}
-  .maison{position:relative;z-index:2;padding-bottom:0}
   .manifeste{font-size:clamp(2.1rem,9.7vw,3.4rem);line-height:1.04}
   .pastille-img{width:1.85em;height:1.15em}
-  .maison-photos{display:grid;grid-template-columns:1.3fr 1fr;gap:6vw;align-items:start;margin:2.4rem 0 -27svh;pointer-events:none}
-  .maison-photos figure{will-change:translate,rotate}
-  .maison-photos figure:nth-child(2){margin-top:24vw}
-  .maison-photos figure:nth-child(2) .cache{clip-path:inset(0 0 0 100%);transition-delay:.15s}
-  .maison-photos .cache{aspect-ratio:4/5}
   .coupe-titre{font-size:17.5vw}
   .venir-titre{font-size:19.5vw}
   .hero{padding-top:4.7rem;gap:.85rem}
@@ -438,6 +467,27 @@ body.is-loading .hero .note{opacity:0}
 .pieces.natif .pieces-fond,.pieces.natif .pieces-jauge{display:none}
 .pieces.natif .pieces-fin{padding:18vh 8vw 0 4vw}
 
+@media (max-width:430px){.marque span{display:none}}
+
+/* ---------- Mobile : apparitions plus marquées au défilement ---------- */
+@media (max-width:1000px) and (prefers-reduced-motion:no-preference){
+  /* les lignes de titre montent en pivotant */
+  .ligne>span{transform:translateY(125%) rotate(8deg);transform-origin:0 0;transition:transform 1.4s var(--doux)}
+  .vu .ligne>span,.ligne.vu>span{transform:none}
+  [data-voir]{transform:translateY(4.5rem)}
+  [data-voir="rideau"]>*{transform:translateY(3.2rem)}
+  /* photos : arrivent de plus bas, penchées et un peu plus petites, puis se posent */
+  [data-voir="net"]{transform:translateY(7rem) rotate(var(--penche,-5deg)) scale(.88);transition:transform 1.5s var(--doux)}
+  [data-voir="net"]:nth-child(even){--penche:5deg}
+  [data-voir].vu,[data-voir="net"].vu{transform:none}
+  .cache img{transform:scale(1.5);transition:transform 2.2s var(--doux)}
+  /* les photos se déforment légèrement avec la vitesse du doigt (--vit posé par main.js) */
+  .cache{transform:skewY(var(--vit,0deg))}
+  /* manifeste : chaque mot se relève en s'allumant */
+  .manifeste .mot{display:inline-block;opacity:.12;transform:translateY(.12em);transition:opacity .45s linear,transform .7s var(--doux)}
+  .manifeste .mot.lu{opacity:1;transform:none}
+}
+
 /* ---------- Mouvement réduit ---------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
@@ -449,3 +499,9 @@ body.is-loading .hero .note{opacity:0}
   [data-voir="rideau"]>*{transform:none}
   .coupe-aplat{transform:none}
 }
+
+/* galerie tirée à la souris */
+.pieces-fixe.tire{user-select:none;-webkit-user-select:none}
+.pieces-fixe.tire a{pointer-events:none}
+/* flèche des boutons catalogue : sur la même ligne que le libellé */
+.hero-catalogue span span,.maison-actions .bouton span span{display:inline;margin-left:.6em}

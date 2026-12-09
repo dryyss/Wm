@@ -187,25 +187,6 @@
     body.style.setProperty('--encre', ton[1]);
   };
 
-  /* ---------- Manifeste : les mots s'allument au fil du défilement ---------- */
-  const manifeste = $('#manifeste');
-  const morceaux = [];
-  [...manifeste.childNodes].forEach(n => {
-    if (n.nodeType === 3) {
-      const frag = document.createDocumentFragment();
-      n.textContent.split(/(\s+)/).forEach(m => {
-        if (!m.trim()) { frag.append(m); return; }
-        const s = document.createElement('span'); s.className = 'mot'; s.textContent = m; frag.append(s); morceaux.push(s);
-      });
-      n.replaceWith(frag);
-    } else { morceaux.push(n); }
-  });
-  const majManifeste = () => {
-    const r = manifeste.getBoundingClientRect();
-    const p = borne((VH * 0.82 - r.top) / (r.height + VH * 0.3));
-    const n = Math.round(p * morceaux.length);
-    morceaux.forEach((m, i) => m.classList.toggle('lu', calme || i < n));
-  };
 
   /* ---------- Bandeau : vitesse liée au défilement ---------- */
   const rangs = $$('.bande-rang').map(r => {
@@ -250,6 +231,35 @@
     const txt = String(proche + 1).padStart(2, '0');
     if (pNum.textContent !== txt) pNum.textContent = txt;
   };
+
+  // à la souris, la galerie se tire comme au doigt : glisser vers la gauche (ou vers le haut) fait avancer la page.
+  // Un vrai glisser (plus de 6 px) annule le clic sur la fiche relâchée.
+  if (fin) {
+    let tire = null;
+    const viser = y => lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y);
+    fixe.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || natif) return;
+      tire = { x: e.clientX, y: e.clientY, depart: scrollY, bouge: false };
+      fixe.classList.add('tire');
+    });
+    addEventListener('pointermove', e => {
+      if (!tire) return;
+      const dx = e.clientX - tire.x, dy = e.clientY - tire.y;
+      if (!tire.bouge && Math.hypot(dx, dy) > 6) tire.bouge = true;
+      if (tire.bouge) { e.preventDefault(); viser(tire.depart - dx * 1.4 - dy); }
+    });
+    const lacher = () => {
+      if (!tire) return;
+      const bouge = tire.bouge; tire = null; fixe.classList.remove('tire');
+      if (!bouge) return;
+      // le clic qui suit immédiatement le relâcher est annulé ; s'il n'y en a pas, la garde est retirée
+      const garde = ev => { ev.preventDefault(); ev.stopPropagation(); };
+      fixe.addEventListener('click', garde, { capture: true, once: true });
+      setTimeout(() => fixe.removeEventListener('click', garde, { capture: true }), 0);
+    };
+    addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher);
+    fixe.addEventListener('dragstart', e => e.preventDefault());
+  }
 
   // au clavier, la fiche qui prend le focus est ramenée au centre de la galerie épinglée
   fixe.addEventListener('scroll', () => { if (!natif && fixe.scrollLeft) fixe.scrollLeft = 0; });
@@ -363,12 +373,17 @@
   const glisses = $$('[data-glisse]'), eventail = $('#eventail'), tete = $('#tete');
   const pileEl = $('#heroPile'), contour = $('.hero-titre .contour');
   const aplat = $('.apercu-aplat');
+  const heroL1 = $$('.hero-titre .l1'), heroL2 = $('.hero-titre .l2');
+  const racine = document.documentElement;
+  let vitPosee = 0, heroEcarte = false;
   let dernierY = scrollY, vitesse = 0, teteCachee = false, dernierT = 0;
 
   // Calques au défilement : data-para="x,y,r[,b]" (x en vw, y en part d'écran, r en degrés, par unité de progression ;
   // b = progression comptée depuis la fin de page). data-para-m remplace ces valeurs sous 1000 px.
   // Les positions sont mesurées une fois (hors transformations), la boucle ne lit plus que scrollY.
   const etroit = matchMedia('(max-width:1000px)');
+  // sur téléphone, les calques se déplacent plus franchement (les rotations restent celles prévues)
+  const AMPLI_M = 1.6;
   const paras = calme ? [] : $$('[data-para],[data-para-m]').map(el => ({ el, d: null }));
   const scene = { compar: 0, index: 0, indexH: 0, ev: 0, evH: 0, page: 0 };
   const ev = { o: -1, t: 0 };
@@ -378,7 +393,8 @@
     paras.forEach(p => {
       const brut = (etroit.matches && p.el.dataset.paraM) || p.el.dataset.para || '';
       const [x = 0, y = 0, r = 0, b] = brut.split(',');
-      p.x = +x; p.y = +y; p.r = +r; p.fin = b === 'b';
+      const a = etroit.matches && p.el.dataset.paraM ? AMPLI_M : 1;
+      p.x = x * a; p.y = y * a; p.r = +r; p.fin = b === 'b';
       p.actif = !!brut && p.el.offsetParent !== null;
       if (!p.actif) { p.el.style.translate = ''; p.el.style.rotate = ''; p.d = null; return; }
       p.h = p.el.offsetHeight; p.c = hautDoc(p.el) + p.h / 2;
@@ -451,6 +467,22 @@
           const k = +s.dataset.prof;
           s.style.transform = `translate3d(${souris.lx * 22 * k}px,${souris.ly * 18 * k - p * VH * .07 * Math.abs(k)}px,0)`;
         });
+        // téléphone : le titre s'écarte de part et d'autre de la photo, qui grossit en montant
+        if (etroit.matches) {
+          const q = borne(p * 1.4), e = q * q;
+          heroL1.forEach(l => { l.style.translate = `${(-e * 55).toFixed(2)}vw ${(-q * 9).toFixed(2)}vh`; });
+          heroL2.style.translate = `${(e * 55).toFixed(2)}vw ${(q * 6).toFixed(2)}vh`;
+          cadre.style.transform += ` scale(${(1 + q * .14).toFixed(3)})`;
+          heroEcarte = true;
+        }
+      }
+      if (heroEcarte && !etroit.matches) {
+        heroL1.forEach(l => { l.style.translate = ''; }); heroL2.style.translate = ''; heroEcarte = false;
+      }
+      // téléphone : les photos se déforment avec la vitesse du défilement
+      if (etroit.matches) {
+        const v = borne(vitesse * -.35, -6, 6);
+        if (Math.abs(v - vitPosee) > .05) { vitPosee = Math.abs(v) < .05 ? 0 : v; racine.style.setProperty('--vit', `${vitPosee.toFixed(2)}deg`); }
       }
 
       rangs.forEach(r => {
@@ -486,7 +518,6 @@
       contour.style.clipPath = `inset(${Math.max(0, rc.top - rl.top)}px ${Math.max(0, rl.right - rc.right)}px ${Math.max(0, rl.bottom - rc.bottom)}px ${Math.max(0, rc.left - rl.left)}px)`;
     }
     majLignes(y);
-    majManifeste();
     majPieces();
     majTheme();
     requestAnimationFrame(boucle);

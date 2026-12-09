@@ -62,12 +62,13 @@
     ['buns', 'Burger', 'dejeuner', 6.9, 'Pain brioché, garniture du jour.', 'buns', 10],
     ['coffret', 'Crunchy cake', 'patisseries', 24, 'Dans sa boîte noire, avec sa cuillère dorée.', 'coffret', 6],
   ];
+  const I = 'assets/photos-insta/';
   // Parfums et formats relevés dans le catalogue de la boutique. Le stock est commun à tous les parfums d'un produit.
   const DETAILS = {
     framboise: { infos: 'Individuel. Existe aussi en XXL.' }, mangue: { infos: 'Individuel. Existe aussi en XXL.' }, citron: { infos: 'Individuel. Existe aussi en XXL.' },
     'fruits-secs': { infos: 'Format mini, à emporter.' },
-    'flan-vanille': { parfums: ['Vanille', 'Pistache', 'Noisette', 'Chocolat', 'Cacahuète'], infos: 'Individuel. Existe en grand format à partager.' },
-    'flan-pistache': { parfums: ['Vanille', 'Noisette', 'Noix de pécan', 'Cacahuète', 'Pistache', 'Marbré', 'Chocolat'], infos: 'À la part. Existe en 6 parts.' },
+    'flan-vanille': { parfums: ['Vanille', 'Pistache', 'Noisette', 'Chocolat', 'Cacahuète'], photos: { Vanille: P + 'flan-vanille.jpg', Pistache: P + 'flan-pistache.jpg' }, infos: 'Individuel. Existe en grand format à partager.' },
+    'flan-pistache': { parfums: ['Vanille', 'Noisette', 'Noix de pécan', 'Cacahuète', 'Pistache', 'Marbré', 'Chocolat'], photos: { Vanille: P + 'flan-vanille.jpg', Pistache: P + 'flan-pistache.jpg' }, infos: 'À la part. Existe en 6 parts.' },
     beignets: { parfums: ['Cacahuète', 'Framboise', 'Fraise', 'Chocolat', 'Pistache', 'Vanille', 'Caramel', 'Bueno', 'Mangue', 'Citron'] },
     'creme-brulee': { infos: 'Nouveauté.' },
     eclairs: { parfums: ['Fraise', 'Framboise', 'Mangue', 'Noix de pécan', 'Pistache', 'Noisette'] },
@@ -75,14 +76,14 @@
     panier: { parfums: ['Fraise', 'Framboise', 'Mangue', 'Cerise', 'Groseille', 'Mûre', 'Myrtille', 'Exotique'] },
     entremets: { parfums: ['Harmonie Caramel', 'Violetta', 'Atmosphère Chocolat', 'Citrus Love', 'Exotique', 'Tropical'] },
     rolls: { parfums: ['Pistache', 'Cacahuète', 'Fraise', 'Chocolat', 'Framboise'] },
-    cheesecake: { parfums: ['Pistache', 'Crème brûlée', 'Chocolat', 'Mangue', 'Fraise', 'Spéculoos', 'Caramel-vanille'] },
+    cheesecake: { parfums: ['Pistache', 'Crème brûlée', 'Chocolat', 'Mangue', 'Fraise', 'Spéculoos', 'Caramel-vanille'], photos: { Mangue: P + 'coupe-mangue.jpg', Fraise: P + 'coupe-fraise.jpg' } },
     cheesebomb: { infos: 'Base kunafa à la pistache, crème légère.' },
     coffret: { parfums: ['Bueno', 'Pistache', 'Chocolat', 'Banane-pécan', 'Vanille'] },
     popcorn: { infos: 'Individuel. Existe aussi en XXL et en mini.' },
     'flan-cookie': { parfums: ['Chocolat', 'Vanille', 'Pistache', 'Noisette', 'Cacahuète'], infos: 'À la part. Existe en 6 parts.' },
-    'cinnamon-rolls': { parfums: ['Kinder Bueno', 'Spéculoos', 'Pistache', 'Noisette', 'Cacahuète'] },
+    'cinnamon-rolls': { parfums: ['Kinder Bueno', 'Spéculoos', 'Pistache', 'Noisette', 'Cacahuète'], photos: { Spéculoos: I + 'cinnamon-rolls-speculoos.jpg' } },
     'feuillete-gourmand': { parfums: ['Fraise', 'Framboise', 'Pistache', 'Noix de pécan', 'Chocolat', 'Cacahuète', 'Fruits rouges'] },
-    cookies: { parfums: ['Cacahuète', 'Fruits rouges', 'Pistache', 'Chocolat', 'Chocolat noisette'] },
+    cookies: { parfums: ['Cacahuète', 'Fruits rouges', 'Pistache', 'Chocolat', 'Chocolat noisette'], photos: { Chocolat: I + 'cookies-chocolat.jpg' } },
     tiramisu: { parfums: ['Mangue', 'Fruits rouges', 'Fraise', 'Dubaï', 'Pistache', 'Classique'] },
     'dubai-crousti-box': { parfums: ['Pistache', 'Bueno'] }, 'kunafah-cup': { parfums: ['Pistache', 'Bueno'] },
     'tablettes-dubai': { parfums: ['Pistache', 'Bueno', 'Snickers', 'Framboise-pistache'] },
@@ -159,6 +160,8 @@
     categories: () => copie(CATEGORIES),
     produits: (opts = {}) => copie(etat.produits.filter(p => (opts.tous || p.actif) && (!opts.cat || p.cat === opts.cat))),
     produit: id => { const p = produitBrut(id); return p ? copie(p) : null; },
+    /* Photo propre à un parfum, si la boutique en a une (DETAILS[id].photos), sinon null. */
+    photoParfum: (id, parfum) => ((DETAILS[id] || {}).photos || {})[parfum] || null,
     majProduit(id, patch) { const p = produitBrut(id) || erreur('Produit introuvable.'); Object.assign(p, patch); p.prix = rond(Math.max(0, +p.prix || 0)); p.stock = Math.max(0, Math.round(+p.stock || 0)); ecrire(); return copie(p); },
     ajouterProduit(p) {
       const id = (p.nom || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || erreur('Donnez un nom au produit.');

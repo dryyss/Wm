@@ -78,7 +78,10 @@
     </div>
 
     <div class="hero-bas">
-      <p>Des fruits moulés, floqués, peints à la main chaque matin. Jusqu’au premier coup de cuillère, personne n’y croit.</p>
+      <div class="hero-texte">
+        <p>Des fruits moulés, floqués, peints à la main chaque matin. Jusqu’au premier coup de cuillère, personne n’y croit.</p>
+        <a class="bouton plein hero-catalogue" data-aimant href="boutique.html"><span>Voir le catalogue <span aria-hidden="true">→</span></span></a>
+      </div>
       <div class="hero-commandes" aria-label="Défilement des pâtisseries" role="group">
         <button id="heroPause" type="button" aria-controls="heroPile" aria-label="Mettre le défilement en pause">Pause</button>
         <button id="heroSuite" type="button" aria-controls="heroPile">Pièce suivante</button>
@@ -109,10 +112,24 @@
   <!-- 3. La maison -->
   <section class="maison" id="maison" data-theme="jour">
     <p class="repere">La maison</p>
-    <p class="manifeste" id="manifeste">De loin, on dirait un étal de primeur. <span class="pastille-img" style="--i:url(assets/photos/plateau.jpg)"></span> De près, c’est une vitrine de pâtissier : chaque fruit est moulé, floqué et peint à la main, <span class="pastille-img" style="--i:url(assets/photos/etal.jpg)"></span> puis garni comme un entremets.</p>
-    <div class="maison-photos" aria-hidden="true">
-      <figure data-voir="net" data-para-m="0,-.05,-5"><div class="cache"><img src="assets/photos/etal.jpg" alt="" width="478" height="806" loading="lazy"></div></figure>
-      <figure data-voir="net" data-para-m="0,.17,6"><div class="cache"><img src="assets/photos/vitrine.jpg" alt="" width="478" height="806" loading="lazy"></div></figure>
+    <div class="maison-duo">
+      <figure class="maison-vue" data-voir="net">
+        <div class="cache"><img src="assets/photos/plateau.jpg" alt="Le plateau de trompe-l’œil vu de loin, rangé comme un étal de fruits" width="472" height="834" loading="lazy"></div>
+        <figcaption><span class="maison-dist">De loin</span><span class="maison-phrase"><span class="ligne"><span>on dirait un étal</span></span><span class="ligne"><span>de primeur.</span></span></span></figcaption>
+      </figure>
+      <figure class="maison-vue" data-voir="net">
+        <div class="cache"><img src="assets/photos/pomme-ouverte.jpg" alt="La pomme en trompe-l’œil ouverte : mousse, cœur de fruits et biscuit" width="473" height="834" loading="lazy"></div>
+        <figcaption><span class="maison-dist">De près</span><span class="maison-phrase"><span class="ligne"><span>c’est une vitrine</span></span><span class="ligne"><span>de pâtissier.</span></span></span></figcaption>
+      </figure>
+    </div>
+    <ol class="maison-gestes" data-voir>
+      <li><span>01</span>Moulé</li>
+      <li><span>02</span>Floqué</li>
+      <li><span>03</span>Peint à la main</li>
+      <li><span>04</span>Garni comme un entremets</li>
+    </ol>
+    <div class="actions maison-actions" data-voir>
+      <a class="bouton plein" data-aimant href="boutique.html"><span>Voir tout le catalogue <span aria-hidden="true">→</span></span></a>
     </div>
   </section>
 

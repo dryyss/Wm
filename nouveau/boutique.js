@@ -33,7 +33,7 @@
   const aParfums = p => Array.isArray(p.parfums) && p.parfums.length > 0;
   const colore = p => couleurSure(p.couleur).toLowerCase() !== NEUTRE;
   const boutonCarte = p => (p.stock < 1 ? `<button type="button" class="bouton petit pp-ajout" disabled>Épuisé</button>`
-    : aParfums(p) ? `<a class="bouton petit pp-ajout" href="#/p/${encodeURIComponent(p.id)}" aria-label="Choisir le parfum : ${esc(p.nom)}">Choisir<span class="suite"> le parfum</span></a>`
+    : aParfums(p) ? `<a class="bouton petit pp-ajout" href="#/p/${encodeURIComponent(p.id)}" aria-label="Choisir les parfums : ${esc(p.nom)}">Choisir<span class="suite"> les parfums</span></a>`
     : `<button type="button" class="bouton petit pp-ajout" data-ajout="${esc(p.id)}" aria-label="Ajouter au panier : ${esc(p.nom)}">Ajouter<span class="suite"> au panier</span></button>`);
 
   /* ---------- Toast ---------- */
@@ -172,16 +172,43 @@
 
   /* ---------- Fiche produit ---------- */
   let qteFiche = 1;
+  // quantité choisie pour chaque parfum (index dans p.parfums → nombre) ; le stock reste commun à tous les parfums
+  let qteParfums = [];
+  const totalParfums = () => qteParfums.reduce((n, q) => n + (q || 0), 0);
+  // couleur de pastille devinée d'après le nom du parfum, en attendant une vraie photo par parfum
+  const TEINTES_PARFUM = [
+    [/pistache/i, '#93b83f'], [/citron|citrus/i, '#f1d33a'], [/mangue|exotique|tropical|passion/i, '#f2a30f'],
+    [/myrtille|m[uû]re|violetta/i, '#5b3f86'], [/fraise|framboise|fruits rouges|cerise|groseille|rouge/i, '#d8243c'],
+    [/chocolat|atmosph|marbr/i, '#5a3422'], [/cacahu|bueno|snickers|caramel|p[ée]can|noisette|noix|sp[ée]culoos|banane|dubaï/i, '#b07a3c'],
+    [/vanille|cr[èe]me|classique|amande|blanc|neige/i, '#efe2b8'], [/pin|champignon/i, '#6b4423'],
+  ];
+  const teinteParfum = nom => (TEINTES_PARFUM.find(([r]) => r.test(nom)) || [0, '#c6a15b'])[1];
   function majFiche() {
     const p = WM.produit(etat.produit), zone = $('#achat'); if (!p || !zone) return;
     const pris = dansPanier(p.id), max = Math.max(0, p.stock - pris);
-    qteFiche = Math.max(1, Math.min(qteFiche, max || 1));
-    $('#qteFiche').textContent = qteFiche;
-    $('[data-qte="-1"]', zone).disabled = qteFiche <= 1 || !max;
-    $('[data-qte="1"]', zone).disabled = qteFiche >= max;
     const b = $('#ajoutFiche');
     b.disabled = !max;
-    b.textContent = p.stock < 1 ? 'Épuisé pour aujourd’hui' : !max ? 'Tout le stock est dans votre panier' : `Ajouter au panier · ${WM.euro(p.prix * qteFiche)}`;
+    if (aParfums(p)) {
+      // si le stock a baissé (ajout au panier ailleurs), on retire l'excédent en partant des derniers parfums
+      let trop = totalParfums() - max;
+      for (let i = qteParfums.length - 1; trop > 0 && i >= 0; i--) { const r = Math.min(trop, qteParfums[i] || 0); qteParfums[i] = (qteParfums[i] || 0) - r; trop -= r; }
+      const total = totalParfums();
+      document.querySelectorAll('#parfums li').forEach(li => {
+        const i = +li.dataset.parfum, q = qteParfums[i] || 0;
+        $('output', li).textContent = q;
+        $('[data-pq="-1"]', li).disabled = q < 1;
+        $('[data-pq="1"]', li).disabled = total >= max;
+        li.classList.toggle('pris', q > 0);
+      });
+      b.textContent = p.stock < 1 ? 'Épuisé pour aujourd’hui' : !max ? 'Tout le stock est dans votre panier'
+        : total ? `Ajouter ${total} au panier · ${WM.euro(p.prix * total)}` : 'Choisissez vos parfums';
+    } else {
+      qteFiche = Math.max(1, Math.min(qteFiche, max || 1));
+      $('#qteFiche').textContent = qteFiche;
+      $('[data-qte="-1"]', zone).disabled = qteFiche <= 1 || !max;
+      $('[data-qte="1"]', zone).disabled = qteFiche >= max;
+      b.textContent = p.stock < 1 ? 'Épuisé pour aujourd’hui' : !max ? 'Tout le stock est dans votre panier' : `Ajouter au panier · ${WM.euro(p.prix * qteFiche)}`;
+    }
     const pf = $('#parfums'); if (pf) pf.disabled = !max;
     const morceaux = [];
     if (p.stock < 1) morceaux.push('Il n’en reste plus en vitrine aujourd’hui.');
@@ -191,7 +218,7 @@
     $('.fiche').classList.toggle('epuise', p.stock < 1);
   }
   function vueFiche(id) {
-    etat.vue = 'fiche'; etat.produit = id; qteFiche = 1;
+    etat.vue = 'fiche'; etat.produit = id; qteFiche = 1; qteParfums = [];
     const p = WM.produit(id);
     if (!p || !p.actif) {
       document.title = 'Produit introuvable — Boulangerie W&M';
@@ -219,16 +246,26 @@
             <p class="fiche-desc">${esc(p.desc)}</p>
             <p class="fiche-prix">${WM.euro(p.prix)}</p>
             ${aParfums(p) ? `<fieldset class="parfums" id="parfums" data-champ="parfum">
-              <legend class="libelle">Parfum</legend>
-              <div class="tuiles parfums-liste">${p.parfums.map(x => `<label class="tuile"><input type="radio" name="parfum" value="${esc(x)}" aria-describedby="parfum-err"><span>${esc(x)}</span></label>`).join('')}</div>
+              <legend class="libelle">Parfums et quantités</legend>
+              <ul class="parfums-qte">${p.parfums.map((x, i) => {
+                const photo = WM.photoParfum(p.id, x);
+                return `<li data-parfum="${i}">
+                  <span class="parfum-vignette${photo ? ' propre' : ''}" style="--t:${teinteParfum(x)}" aria-hidden="true"><img src="${esc(photo || p.img)}" alt="" width="472" height="834" loading="lazy"></span>
+                  <span class="parfum-nom">${esc(x)}</span>
+                  <div class="qte petit" role="group" aria-label="Quantité ${esc(x)}">
+                    <button type="button" data-pq="-1" aria-label="Enlever un ${esc(p.nom)} ${esc(x)}">−</button>
+                    <output aria-live="polite">0</output>
+                    <button type="button" data-pq="1" aria-label="Ajouter un ${esc(p.nom)} ${esc(x)}">+</button>
+                  </div>
+                </li>`; }).join('')}</ul>
               <p class="erreur" id="parfum-err" role="alert" hidden></p>
             </fieldset>` : ''}
             <div class="fiche-achat" id="achat">
-              <div class="qte" role="group" aria-label="Quantité">
+              ${aParfums(p) ? '' : `<div class="qte" role="group" aria-label="Quantité">
                 <button type="button" data-qte="-1" aria-label="Diminuer la quantité">−</button>
                 <output id="qteFiche" aria-live="polite">1</output>
                 <button type="button" data-qte="1" aria-label="Augmenter la quantité">+</button>
-              </div>
+              </div>`}
               <button type="button" class="bouton plein" id="ajoutFiche">Ajouter au panier</button>
             </div>
             <p class="fiche-stock" id="stockFiche" role="status"></p>
@@ -632,20 +669,31 @@
     if (e.target.closest('[data-effacer]')) { etat.q = ''; const q = $('#q'); q.value = ''; grille(); q.focus(); return; }
     const q = e.target.closest('[data-qte]');
     if (q) { qteFiche += +q.dataset.qte; majFiche(); return; }
+    const pq = e.target.closest('[data-pq]');
+    if (pq) {
+      const li = pq.closest('li'), i = +li.dataset.parfum;
+      qteParfums[i] = Math.max(0, (qteParfums[i] || 0) + +pq.dataset.pq);
+      const err = $('#parfum-err'); err.hidden = true; $('#parfums').classList.remove('invalide');
+      majFiche(); return;
+    }
     if (e.target.closest('#ajoutFiche')) {
-      const pf = $('#parfums'), choix = pf && $('input:checked', pf);
-      if (pf && !choix) {
-        const err = $('#parfum-err'); err.textContent = 'Choisissez d’abord un parfum, il part au panier juste après.'; err.hidden = false;
-        pf.classList.add('invalide'); $('input', pf).focus();
+      const pf = $('#parfums'), bouton = e.target.closest('#ajoutFiche');
+      if (!pf) { if (ajouter(etat.produit, qteFiche, bouton)) { qteFiche = 1; majFiche(); } return; }
+      const p = WM.produit(etat.produit);
+      const choix = p.parfums.map((nom, i) => ({ nom, q: qteParfums[i] || 0 })).filter(c => c.q > 0);
+      if (!choix.length) {
+        const err = $('#parfum-err'); err.textContent = 'Choisissez au moins un parfum avec le bouton +.'; err.hidden = false;
+        pf.classList.add('invalide'); $('[data-pq="1"]', pf).focus();
         return;
       }
-      if (ajouter(etat.produit, qteFiche, e.target.closest('#ajoutFiche'), choix ? choix.value : null)) { qteFiche = 1; majFiche(); }
+      try { choix.forEach(c => WM.ajouterAuPanier(p.id, c.q, c.nom)); }
+      catch (err) { toast(err.message, { erreur: true }); majFiche(); return; }
+      const total = choix.reduce((n, c) => n + c.q, 0);
+      toast(`${total} × ${p.nom} dans votre panier : ${choix.map(c => `${c.q} ${c.nom}`).join(', ')}.`, { action: { libelle: 'Voir le panier', fn: () => ouvrirPanier() } });
+      bouton.classList.remove('fait'); void bouton.offsetWidth; bouton.classList.add('fait');
+      setTimeout(() => bouton.classList.remove('fait'), 900);
+      qteParfums = []; majFiche();
     }
-  });
-
-  vue.addEventListener('change', e => {
-    if (e.target.name !== 'parfum') return;
-    const err = $('#parfum-err'); err.hidden = true; err.textContent = ''; $('#parfums').classList.remove('invalide');
   });
 
   /* ---------- Routage ---------- */

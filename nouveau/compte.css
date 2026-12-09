@@ -57,17 +57,73 @@ strong,b{font-weight:500}
 /* ---------- Accès : connexion et création ---------- */
 .acces{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:calc(100svh - var(--tete-h) - 2.4rem)}
 .acces-affiche{align-content:start;padding-bottom:clamp(2rem,4vw,4rem)}
-.acces-texte{max-width:31rem;font-size:clamp(1.02rem,1.3vw,1.2rem);line-height:1.5}
-.acces-texte strong{display:block;margin-bottom:.5rem;padding:.6rem .8rem;background:var(--ivoire);color:var(--nuit);font-weight:500}
-.acces-photo{width:clamp(9rem,17vw,16rem);margin:clamp(1rem,2.6vw,2.6rem) 0 0 clamp(0rem,7vw,8rem);rotate:-5deg}
-.acces-note{margin:-3.2rem 0 0 calc(clamp(0rem,7vw,8rem) + clamp(9rem,17vw,16rem) + 1.2rem);font-size:.92rem;rotate:-6deg}
-.acces-formes{display:grid;align-content:start;gap:1.7rem;width:100%;max-width:41rem;padding:clamp(1.8rem,5vw,4.6rem) var(--marge) 0}
+.acces-motif{max-width:31rem;padding:.7rem .9rem;background:var(--ivoire);color:var(--nuit);font-weight:500}
+/* les trois avantages, numérotés comme des cartels */
+.acces-plus{list-style:none;margin:clamp(.4rem,1.4vw,1.4rem) 0 0;padding:0;display:grid;width:min(100%,30rem);border-top:1px solid var(--trait)}
+.acces-plus li{display:grid;grid-template-columns:2.6rem 1fr;align-items:baseline;padding:.85rem 0;border-bottom:1px solid var(--trait);font-size:clamp(1rem,1.25vw,1.15rem);line-height:1.35}
+.acces-plus span{font:500 .72rem/1 var(--texte);letter-spacing:.18em;color:var(--or-clair)}
+/* éventail de trois tirages, posés de biais */
+.acces-eventail{position:absolute;z-index:-1;right:calc(var(--marge) + 1.5vw);top:clamp(4.5rem,8vw,8rem);width:clamp(11rem,17vw,18rem);height:clamp(9rem,13vw,14rem)}
+.acces-eventail figure{position:absolute;left:50%;bottom:0;width:clamp(5.6rem,8.2vw,9rem);aspect-ratio:4/5;margin:0;overflow:hidden;border:1px solid var(--or-clair);background:var(--nuit);box-shadow:0 18px 40px -18px rgba(0,0,0,.55);transform-origin:50% 115%;transition:transform .8s var(--doux)}
+.acces-eventail figure:nth-child(1){transform:translateX(-50%) rotate(-14deg) translateX(-62%)}
+.acces-eventail figure:nth-child(2){transform:translateX(-50%) rotate(12deg) translateX(62%)}
+.acces-eventail figure:nth-child(3){z-index:1;transform:translateX(-50%) translateY(-6%) rotate(-2deg)}
+.acces-eventail:hover figure:nth-child(1){transform:translateX(-50%) rotate(-20deg) translateX(-78%)}
+.acces-eventail:hover figure:nth-child(2){transform:translateX(-50%) rotate(18deg) translateX(78%)}
+.acces-eventail:hover figure:nth-child(3){transform:translateX(-50%) translateY(-10%) rotate(0deg)}
+.acces-eventail img{width:100%;height:100%;object-fit:cover;object-position:50% 57%}
+.acces-note{position:absolute;right:0;bottom:-3rem;font-size:.92rem;rotate:-6deg;white-space:nowrap}
+
+/* colonne du formulaire : une carte centrée dans la hauteur */
+.acces-formes{display:grid;justify-items:center;align-content:start;padding:clamp(2.1rem,5vw,4.6rem) var(--marge)}
+.acces-carte{display:grid;gap:1.8rem;width:min(100%,29rem)}
+.acces-accueil{display:grid;gap:.35rem}
+.acces-accueil p{font-size:.98rem}
+
+/* onglets : un sélecteur à deux cases, le fond d'encre glisse vers la case choisie */
+.acces .onglets{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:4px;border:1px solid var(--encre);background:var(--papier)}
+.acces .onglets::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--encre);transition:transform .55s var(--doux)}
+.acces .onglets[data-actif="inscription"]::before{transform:translateX(100%)}
+.acces .onglets button{position:relative;z-index:1;min-height:48px;padding:.5rem .6rem;border:0;background:none;text-align:center;font:500 .74rem/1.1 var(--texte);letter-spacing:.14em;text-transform:uppercase;color:var(--encre);transition:color .4s var(--doux)}
+.acces .onglets button::after{display:none}
+.acces .onglets [aria-selected="true"]{color:var(--fond)}
+.acces .onglets button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.acces [role="tabpanel"]{gap:1.5rem}
+
+.acces .forme{max-width:none;gap:1.1rem}
+.acces .champ input{min-height:54px;padding:.85rem 1rem;font-size:1.02rem;background:var(--papier)}
+.acces .champ input::placeholder{color:color-mix(in srgb,var(--encre) 38%,transparent)}
+.acces .forme>.bouton{justify-self:stretch;min-height:56px;margin-top:.4rem}
+.acces .forme>.bouton span{transition:transform .45s var(--doux)}
+.acces .forme>.bouton:hover span{transform:translateX(.35rem)}
+.bascule{font-size:.95rem;color:var(--sourd);text-align:center}
+.bascule .lien{padding:0 0 .1em;font:inherit;color:var(--encre);cursor:pointer}
+
+/* compte de démonstration : une étiquette discrète plutôt qu'un encart */
+.essai{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 1rem;border:1px dashed color-mix(in srgb,var(--encre) 40%,transparent);background:color-mix(in srgb,var(--pistache) 30%,transparent)}
+.essai .repere{margin-bottom:.35rem}
+.essai p:last-child{font-size:.95rem}
+.essai b{font-weight:500;white-space:nowrap}
+.essai .bouton{flex:none;min-height:44px;padding:.7rem 1.1rem}
+
 @media (max-width:900px){
   .acces{grid-template-columns:1fr;min-height:0}
-  .acces-affiche{padding-bottom:1.6rem}
-  .acces-photo{position:absolute;z-index:-1;right:var(--marge);top:1.3rem;width:5.4rem;margin:0;rotate:5deg}
+  .acces-affiche{padding-top:1.6rem;padding-bottom:1.4rem;gap:.8rem}
+  .acces-affiche .t1{font-size:clamp(2.7rem,13vw,4.4rem);padding-right:7rem}
+  .acces-plus{margin-top:.2rem}
+  .acces-plus li{padding:.55rem 0;font-size:.98rem}
+  /* l'éventail se réduit à un petit tirage dans le coin */
+  .acces-eventail{right:calc(var(--marge) + .6rem);top:1.4rem;width:6.4rem;height:8rem}
+  .acces-eventail figure{width:4.9rem}
+  .acces-eventail figure:nth-child(1){transform:translateX(-50%) rotate(-12deg) translateX(-30%)}
+  .acces-eventail figure:nth-child(2){transform:translateX(-50%) rotate(10deg) translateX(30%)}
   .acces-note{display:none}
-  .acces-formes{max-width:none}
+  .acces-formes{padding-top:1.8rem;padding-bottom:2.4rem}
+  .acces-carte{width:100%;max-width:34rem;gap:1.4rem}
+}
+@media (max-width:420px){
+  .essai{flex-wrap:wrap}
+  .essai .bouton{width:100%}
 }
 
 .onglets{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;border-bottom:1px solid var(--trait)}
@@ -89,9 +145,6 @@ strong,b{font-weight:500}
 .mdp-voir:hover{background:color-mix(in srgb,var(--or) 22%,transparent)}
 .mdp-voir:focus-visible{outline-offset:-3px}
 .fige{display:flex;align-items:center;min-height:48px;padding:0 .9rem;border:1px dashed var(--sourd);overflow-wrap:anywhere}
-.essai{display:grid;justify-items:start;gap:.7rem;max-width:31rem;padding:1.1rem 1.2rem;background:var(--pistache);color:var(--nuit);--encre:var(--nuit);--fond:var(--pistache)}
-.essai .repere{color:var(--nuit)}
-.essai b{font-weight:500;white-space:nowrap;background:linear-gradient(var(--nuit),var(--nuit)) 0 100%/100% 1px no-repeat}
 @media (max-width:560px){.forme>.bouton{justify-self:stretch}}
 
 /* ---------- Tableau de bord ---------- */
