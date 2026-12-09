@@ -156,7 +156,7 @@
     } else {
       el.innerHTML = cats.map(c => {
         const ps = liste.filter(p => p.cat === c.id); if (!ps.length) return '';
-        return `<section class="rayon${apercu ? ' apercu' : ''}" aria-labelledby="rayon-${c.id}">${tete(c.id, c.nom, ps.length, apercu && ps.length > 3)}<ul class="grille">${(apercu ? ps.slice(0, APERCU) : ps).map(p => carte(p, i++)).join('')}</ul></section>`;
+        return `<section class="rayon${apercu ? ' rayon-apercu' : ''}" aria-labelledby="rayon-${c.id}">${tete(c.id, c.nom, ps.length, apercu && ps.length > 3)}<ul class="grille">${(apercu ? ps.slice(0, APERCU) : ps).map(p => carte(p, i++)).join('')}</ul></section>`;
       }).join('');
     }
     observer(el);
@@ -185,16 +185,16 @@
       <nav class="rayons${etat.q ? ' en-recherche' : ''}" id="rayons" aria-label="Rayons et recherche">
         <button type="button" class="barre-loupe" id="ouvrirRecherche" aria-label="Rechercher un produit">${LOUPE}</button>
         <ul></ul>
-        <div class="recherche" role="search">
+        <div class="recherche-barre" role="search">
           ${LOUPE}
           <label class="sr" for="q">Rechercher un produit</label>
           <input id="q" type="search" placeholder="Rechercher un produit" autocomplete="off" enterkeyhint="search" value="${esc(etat.q)}">
           <button type="button" class="recherche-fermer" id="fermerRecherche" aria-label="Effacer la recherche">${CROIX}</button>
         </div>
       </nav>
-      <div class="outils">
+      <div class="barre-outils">
         <p role="status" id="resultats"></p>
-        <div class="outils-droite">
+        <div class="barre-outils-droite">
           <label class="outil-dispo"><input type="checkbox" id="dispo"${etat.dispo ? ' checked' : ''}>Disponibles</label>
           <label class="outil-tri"><span>Trier</span>
             <select id="tri"><option value="">Par rayon</option><option value="prix-asc">Prix croissant</option><option value="prix-desc">Prix décroissant</option></select>
