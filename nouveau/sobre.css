@@ -262,3 +262,22 @@ article.fiche.long .fiche-nom{font-size:clamp(1.5rem,3.6vw,2.6rem)!important}
 .gestion .prod-nom h3,.gestion .top-nom,.gestion .table tbody th{letter-spacing:.01em}
 .gestion .acces-affiche .t1{font-size:clamp(2rem,5vw,3.8rem)}
 @media (max-width:1023px){.gestion:not(.ferme) .demo-wm{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px)}}
+
+/* Gestion : plus lisible et plus guidée. Titres en bas de casse, colonnes numérotées avec leur consigne,
+   mode d'emploi en trois lignes que l'on referme une fois compris. */
+.gestion .t2{font:500 clamp(1.4rem,2.4vw,1.9rem)/1.2 var(--titre);letter-spacing:.01em;text-transform:none}
+.gestion .v-commandes .recherche label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gestion .colonne-tete h2{display:flex;align-items:center;gap:.6rem;font:500 1.02rem/1.1 var(--titre);letter-spacing:.01em;text-transform:none}
+.gestion .colonne-tete h2 i,.guide-etapes li::before{display:grid;place-items:center;flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:#000;color:var(--pierre);font:500 .78rem/1 var(--texte);font-style:normal}
+.colonne-aide{padding:.5rem 1rem;border:1px solid var(--trait);border-top:0;background:var(--papier);font-size:.88rem;color:var(--sourd)}
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.8rem;margin-bottom:1.2rem;padding:.9rem 1.1rem;border:1px solid var(--trait);background:var(--papier)}
+.guide p{flex:1 1 20rem;max-width:34rem}
+.guide-etapes{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .6rem;margin:0;padding:0;list-style:none;counter-reset:etape;font-size:.92rem}
+.guide-etapes li{display:flex;align-items:center;gap:.45rem;counter-increment:etape}
+.guide-etapes li::before{content:counter(etape)}
+.guide-etapes li:not(:last-child)::after{content:"";width:1.1rem;height:1px;margin-left:.15rem;background:var(--sourd)}
+.guide-ok{min-height:44px;margin-left:auto;padding:0 1.1rem;border:1px solid var(--encre);background:none;font:500 .74rem/1 var(--texte);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.guide-ok:hover{background:var(--encre);color:var(--pierre)}
+.passe-demo{margin-top:1.6rem;font-size:.9rem;color:var(--sourd)}
+.passe-demo .lien{min-height:44px;padding:0;color:var(--encre);cursor:pointer}
+@media (max-width:899px){.colonne-aide{border-top:1px solid var(--trait);margin-bottom:.2rem}.guide-ok{margin-left:0}}
