@@ -3,19 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Mon compte — Boulangerie W&amp;M</title>
 <meta name="description" content="Suivez vos commandes à retirer à la Boulangerie W&amp;M, retrouvez les précédentes et remplissez votre carte de fidélité.">
-<meta name="theme-color" content="#14120f">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/favicon.png">
-<link rel="preload" href="assets/fonts/bricolage-grotesque-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="compte.css">
+<link rel="stylesheet" href="sobre.css">
 </head>
 <body>
 
 <a class="evite" href="#vue">Aller au contenu</a>
 
-<header class="tete"><a class="marque" href="index.html"><img src="assets/logo-or.png" alt="" width="42" height="42"><span>Boulangerie W&amp;M</span></a><nav class="menu" aria-label="Navigation"><a href="index.html">La vitrine</a><a href="boutique.html">Boutique</a><a href="compte.html" aria-current="page">Mon compte</a><a href="boutique.html#/panier">Panier<span class="compte-nb" id="panierNb">0</span></a></nav></header>
+<header class="tete">
+  <div class="tete-g">
+    <button type="button" class="tete-icone tete-menu" aria-expanded="false" aria-controls="tiroir" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="barre" d="M4 7h16"/><path class="barre" d="M4 12h16"/><path class="barre" d="M4 17h16"/></svg></button>
+    <nav class="tete-liens" aria-label="Navigation principale"><a href="boutique.html">Boutique</a><a href="index.html#maison">La maison</a><a href="index.html#venir">Nous trouver</a></nav>
+  </div>
+  <a class="marque" href="index.html" aria-label="Boulangerie W&amp;M, accueil"><img src="assets/logo-or.png" alt="" width="44" height="44"></a>
+  <div class="tete-d">
+    <a class="tete-icone" href="compte.html" aria-label="Mon compte" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.6-4 3.6-6 7.5-6s6.9 2 7.5 6"/></svg></a>
+    <a class="tete-icone" href="boutique.html#/panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.5H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="sr">Panier, articles :</span><span class="compte-nb" id="panierNb">0</span></a>
+  </div>
+  <nav class="tiroir" id="tiroir" aria-label="Menu" hidden>
+    <a href="index.html">Accueil</a>
+    <a href="boutique.html">Boutique</a>
+    <a href="boutique.html#/c/trompe">Les trompe-l’œil</a>
+    <a href="index.html#maison">La maison</a>
+    <a href="index.html#venir">Nous trouver</a>
+    <a href="compte.html" aria-current="page">Mon compte</a>
+  </nav>
+</header>
 <p class="demo">Démonstration&nbsp;: les comptes sont enregistrés dans ce navigateur uniquement.</p>
 
 <main id="vue" class="vue" tabindex="-1">
@@ -57,6 +76,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="store.js"></script>
+<script src="tete.js"></script>
 <script src="compte.js"></script>
 <script src="demo.js" defer></script>
 </body>
