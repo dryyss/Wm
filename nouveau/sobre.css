@@ -78,6 +78,28 @@ body{font-size:1.02rem;line-height:1.6}
 .entree .t1{font-size:clamp(1.6rem,4vw,2.6rem)}
 .entree-info{max-width:34rem;font-size:.92rem;line-height:1.5;color:var(--sourd)}
 
+/* Bandeau photo : une frise de cinq photos droites (trois sur téléphone) et, au centre, un cartouche noir pour le titre.
+   Plusieurs photos côte à côte plutôt qu'une seule étirée : elles restent nettes à leur taille d'origine. */
+.entree.bandeau{position:relative;display:block;justify-items:normal;padding:0;background:#000;overflow:hidden}
+.bandeau-images{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:100%}
+.bandeau-images img{width:100%;height:clamp(210px,23vw,330px);object-fit:cover;filter:brightness(.82)}
+.bandeau-texte{position:absolute;inset:0;display:grid;place-items:center;padding:1rem var(--marge);text-align:center}
+.cartouche{max-width:min(100%,34rem);padding:1.3rem 2.2rem 1.4rem;background:#000;border:1px solid rgba(201,164,92,.55)}
+.entree.bandeau .t1{font-size:clamp(1.6rem,3.6vw,2.6rem);color:#f5f2ec}
+.entree.bandeau .entree-info{max-width:none;margin-top:.6rem;color:rgba(245,242,236,.82)}
+.entree-info .court{display:none}
+@media (max-width:760px){
+  .bandeau-images{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bandeau-images img:nth-child(1),.bandeau-images img:nth-child(5){display:none}
+  .bandeau-images img{height:200px}
+  .cartouche{padding:1rem 1.5rem 1.05rem}
+  .entree.bandeau .entree-info{font-size:.82rem;margin-top:.45rem}
+}
+@media (max-width:1100px){
+  .entree-info .court{display:inline}
+  .entree-info .long{display:none}
+}
+
 /* ---------- Barre collante : la loupe, les rayons, le champ de recherche ---------- */
 .rayons{display:flex;align-items:center;min-height:54px;padding-inline:calc(var(--marge) - .7rem)}
 .rayons ul{flex:1;min-width:0;padding:0 1.8rem 0 .9rem;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 2.4rem),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 2.4rem),transparent)}

@@ -175,9 +175,12 @@
     etat.vue = 'catalogue';
     document.title = (etat.cat ? nomCategorie(etat.cat) + ' — ' : '') + 'Boutique — Boulangerie W&M';
     vue.innerHTML = `
-      <section class="entree">
-        <h1 class="t1" tabindex="-1">La boutique</h1>
-        <p class="entree-info">Vous choisissez ici, on prépare votre boîte. Retrait au 1${NB}rue de Sainte-Geneviève, du lundi au samedi, de 6${NB}h à 21${NB}h.</p>
+      <section class="entree bandeau">
+        <div class="bandeau-images" aria-hidden="true">${['plateau', 'beignets', 'etal', 'coupes', 'panier'].map(n => `<img src="assets/photos/${n}.jpg" alt="" width="478" height="806">`).join('')}</div>
+        <div class="bandeau-texte"><div class="cartouche">
+          <h1 class="t1" tabindex="-1">La boutique</h1>
+          <p class="entree-info"><span class="court">Retrait en boutique, du lundi au samedi</span><span class="long">Vous choisissez ici, on prépare votre boîte. Retrait au 1${NB}rue de Sainte-Geneviève, du lundi au samedi, de 6${NB}h à 21${NB}h.</span></p>
+        </div></div>
       </section>
       <nav class="rayons${etat.q ? ' en-recherche' : ''}" id="rayons" aria-label="Rayons et recherche">
         <button type="button" class="barre-loupe" id="ouvrirRecherche" aria-label="Rechercher un produit">${LOUPE}</button>
