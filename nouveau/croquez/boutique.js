@@ -15,7 +15,7 @@
   const BROUILLON = 'wm-commande-brouillon';
 
   const vue = $('#vue');
-  const etat = { vue: null, cat: null, q: '', produit: null, defil: 0, dernierHash: '#/' };
+  const etat = { vue: null, cat: null, q: '', tri: '', dispo: false, produit: null, defil: 0, dernierHash: '#/' };
 
   const heureFr = h => { const [a, b] = h.split(':'); return `${+a}${NB}h${b === '00' ? '' : NB + b}`; };
   const pluriel = (n, un, plusieurs) => `${n}${NB}${n > 1 ? plusieurs : un}`;
@@ -103,38 +103,64 @@
     return true;
   }
 
-  /* ---------- Catalogue ---------- */
+  /* ---------- Catalogue ----------
+     Trois affichages selon ce que le client a demandé :
+     - vue d'ensemble (« Tous les rayons », sans filtre) : quelques produits par rayon et un lien « Tout voir » ;
+     - un rayon : tous ses produits ;
+     - recherche ou tri : une seule liste à plat. La recherche porte toujours sur toute la boutique. */
+  const APERCU = 8; /* cartes par rayon dans la vue d'ensemble : une rangée sur ordinateur (la feuille de style masque le surplus), une bande à faire glisser sur téléphone */
+  const LOUPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+  const CROIX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const large = matchMedia('(min-width: 900px)');
   function produitsFiltres() {
     const q = norm(etat.q.trim());
-    return WM.produits().filter(p => (!etat.cat || p.cat === etat.cat) && (!q || norm(p.nom).includes(q) || norm(nomCategorie(p.cat)).includes(q)));
+    const trouve = p => norm(p.nom).includes(q) || norm(nomCategorie(p.cat)).includes(q) || norm(p.desc).includes(q) || p.parfums.some(x => norm(x).includes(q));
+    const liste = WM.produits().filter(p => (q ? trouve(p) : !etat.cat || p.cat === etat.cat) && (!etat.dispo || p.stock > 0));
+    if (etat.tri) liste.sort((x, y) => (etat.tri === 'prix-desc' ? y.prix - x.prix : x.prix - y.prix) || x.nom.localeCompare(y.nom, 'fr'));
+    return liste;
   }
   function majOnglets() {
     const tous = WM.produits(), cats = WM.categories().filter(c => tous.some(p => p.cat === c.id));
-    const lien = (href, nom, n, actif) => `<li><a href="${href}"${actif ? ' aria-current="true"' : ''}>${esc(nom)}<sup>${n}</sup></a></li>`;
-    $('#rayons ul').innerHTML = lien('#/', 'Tout', tous.length, !etat.cat) + cats.map(c => lien('#/c/' + c.id, c.nom, tous.filter(p => p.cat === c.id).length, etat.cat === c.id)).join('');
+    const lien = (href, nom, n, actif) => `<li><a href="${href}"${actif ? ' aria-current="true"' : ''}>${esc(nom)}${n ? `<sup>${n}</sup>` : ''}</a></li>`;
+    $('#rayons ul').innerHTML = lien('#/', 'Tous les rayons', 0, !etat.cat) + cats.map(c => lien('#/c/' + c.id, c.nom, tous.filter(p => p.cat === c.id).length, etat.cat === c.id)).join('');
     const a = $('#rayons [aria-current]');
     if (a) { const ul = $('#rayons ul'); ul.scrollTo({ left: a.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2, behavior: reduit.matches ? 'auto' : 'smooth' }); }
   }
+  /* Vide la recherche et remet la barre dans son état de repos (les rayons reviennent sur téléphone). */
+  function fermerRecherche() {
+    etat.q = '';
+    const champ = $('#q'), barre = $('#rayons');
+    if (champ) champ.value = '';
+    if (barre) barre.classList.remove('en-recherche');
+  }
   function grille() {
     const el = $('#etal'); if (!el) return;
-    const liste = produitsFiltres(), cats = WM.categories();
-    $('#resultats').textContent = pluriel(liste.length, 'produit affiché', 'produits affichés');
+    const liste = produitsFiltres(), cats = WM.categories(), q = etat.q.trim();
+    const apercu = !etat.cat && !q && !etat.tri && !etat.dispo;
+    $('#resultats').textContent = pluriel(liste.length, 'produit', 'produits') + (q ? ` pour « ${q} »` : '');
     if (!liste.length) {
       el.innerHTML = `<div class="vide rien">
-        <h2 class="t2">Rien à ce nom dans ${etat.cat ? 'ce rayon' : 'la vitrine'}</h2>
-        <p>« ${esc(etat.q.trim())} » ne correspond à aucun produit${etat.cat ? ' de la catégorie ' + esc(nomCategorie(etat.cat)) : ''}. Essayez un mot plus court, comme « flan » ou « coupe ».</p>
-        <p class="rien-actions"><button type="button" class="bouton plein" data-effacer>Effacer la recherche</button>${etat.cat ? '<a class="bouton" href="#/">Chercher dans toute la boutique</a>' : ''}</p>
+        <h2 class="t2">${q ? 'Rien à ce nom dans la boutique' : 'Plus rien de disponible ici aujourd’hui'}</h2>
+        <p>${q ? `« ${esc(q)} » ne correspond à aucun produit${etat.dispo ? ' disponible aujourd’hui' : ''}. Essayez un mot plus court, comme « flan » ou « pistache ».` : 'Tout est épuisé pour aujourd’hui. Décochez « Disponibles » pour voir quand même la vitrine.'}</p>
+        <p class="rien-actions"><button type="button" class="bouton plein" data-effacer>${q ? 'Effacer la recherche' : 'Tout afficher'}</button></p>
       </div>`;
       return;
     }
     let i = 0;
-    el.innerHTML = cats.map(c => {
-      const ps = liste.filter(p => p.cat === c.id); if (!ps.length) return '';
-      return `<section class="rayon" aria-labelledby="rayon-${c.id}">
-        <header class="rayon-tete"><h2 class="t2" id="rayon-${c.id}">${esc(c.nom)}</h2><p class="repere">${pluriel(ps.length, 'produit', 'produits')}</p>${!etat.q && ps.every(colore) ? '<p class="note-main rayon-note" aria-hidden="true">aucun de ces fruits n’a poussé</p>' : ''}</header>
-        <ul class="grille">${ps.map(p => carte(p, i++)).join('')}</ul>
-      </section>`;
-    }).join('');
+    const tete = (id, titre, n, voir, note = '') => `<header class="rayon-tete"><h2 class="t2" id="rayon-${id}">${esc(titre)}</h2>${note}${voir
+      ? `<a class="rayon-voir" href="#/c/${id}">Tout voir<span class="sr"> le rayon ${esc(titre)}</span>${NB}·${NB}${n}</a>`
+      : `<p class="repere">${pluriel(n, 'produit', 'produits')}</p>`}</header>`;
+    /* Note manuscrite du rayon des trompe-l'œil : visible dans le design coloré, masquée dans le design sobre. */
+    const NOTE = '<p class="note-main rayon-note" aria-hidden="true">aucun de ces fruits n’a poussé</p>';
+    if (q || etat.tri) {
+      const titre = q ? `Résultats pour « ${q} »` : etat.cat ? nomCategorie(etat.cat) : 'Toute la boutique';
+      el.innerHTML = `<section class="rayon" aria-labelledby="rayon-liste">${tete('liste', titre, liste.length, false)}<ul class="grille">${liste.map(p => carte(p, i++)).join('')}</ul></section>`;
+    } else {
+      el.innerHTML = cats.map(c => {
+        const ps = liste.filter(p => p.cat === c.id); if (!ps.length) return '';
+        return `<section class="rayon${apercu ? ' rayon-apercu' : ''}" aria-labelledby="rayon-${c.id}">${tete(c.id, c.nom, ps.length, apercu && ps.length > 3, ps.every(colore) ? NOTE : '')}<ul class="grille">${(apercu ? ps.slice(0, APERCU) : ps).map(p => carte(p, i++)).join('')}</ul></section>`;
+      }).join('');
+    }
     observer(el);
   }
   let sortT;
@@ -151,23 +177,49 @@
     etat.vue = 'catalogue';
     document.title = (etat.cat ? nomCategorie(etat.cat) + ' — ' : '') + 'Boutique — Boulangerie W&M';
     vue.innerHTML = `
-      <section class="entree">
-        <div class="entree-titre">
-          <p class="repere">Commande en ligne, retrait en boutique</p>
-          <h1 class="t1" tabindex="-1">Toute la vitrine</h1>
+      <section class="entree bandeau">
+        <div class="bandeau-images" aria-hidden="true">${['plateau', 'beignets', 'etal', 'coupes', 'panier'].map(n => `<img src="../assets/photos/${n}.jpg" alt="" width="478" height="806">`).join('')}</div>
+        <div class="bandeau-texte"><div class="cartouche">
+          <h1 class="t1" tabindex="-1">La boutique</h1>
           <p class="note-main entree-note" aria-hidden="true">et tout se mange</p>
-        </div>
-        <div class="entree-cote">
-          <p>Choisissez ici, on prépare votre boîte. Vous passez la prendre au 1${NB}rue de Sainte-Geneviève, du lundi au samedi, entre 6${NB}h et 21${NB}h.</p>
-          <div class="champ cherche"><label for="q">Chercher par nom</label><input id="q" type="search" autocomplete="off" enterkeyhint="search" value="${esc(etat.q)}"></div>
-        </div>
+          <p class="entree-info"><span class="court">Retrait en boutique, du lundi au samedi</span><span class="long">Vous choisissez ici, on prépare votre boîte. Retrait au 1${NB}rue de Sainte-Geneviève, du lundi au samedi, de 6${NB}h à 21${NB}h.</span></p>
+        </div></div>
       </section>
-      <nav class="rayons" id="rayons" aria-label="Catégories"><ul></ul></nav>
-      <p class="sr" role="status" id="resultats"></p>
+      <nav class="rayons${etat.q ? ' en-recherche' : ''}" id="rayons" aria-label="Rayons et recherche">
+        <button type="button" class="barre-loupe" id="ouvrirRecherche" aria-label="Rechercher un produit">${LOUPE}</button>
+        <ul></ul>
+        <div class="recherche-barre" role="search">
+          ${LOUPE}
+          <label class="sr" for="q">Rechercher un produit</label>
+          <input id="q" type="search" placeholder="Rechercher un produit" autocomplete="off" enterkeyhint="search" value="${esc(etat.q)}">
+          <button type="button" class="recherche-fermer" id="fermerRecherche" aria-label="Effacer la recherche">${CROIX}</button>
+        </div>
+      </nav>
+      <div class="barre-outils">
+        <p role="status" id="resultats"></p>
+        <div class="barre-outils-droite">
+          <label class="outil-dispo"><input type="checkbox" id="dispo"${etat.dispo ? ' checked' : ''}>Disponibles</label>
+          <label class="outil-tri"><span>Trier</span>
+            <select id="tri"><option value="">Par rayon</option><option value="prix-asc">Prix croissant</option><option value="prix-desc">Prix décroissant</option></select>
+          </label>
+        </div>
+      </div>
       <div class="etal" id="etal"></div>`;
     majOnglets(); grille();
+    const barre = $('#rayons'), champ = $('#q');
+    $('#tri').value = etat.tri;
     let t;
-    $('#q').addEventListener('input', e => { etat.q = e.target.value; clearTimeout(t); t = setTimeout(grille, 140); });
+    champ.addEventListener('input', e => { etat.q = e.target.value; barre.classList.add('en-recherche'); clearTimeout(t); t = setTimeout(grille, 140); });
+    champ.addEventListener('keydown', e => { if (e.key === 'Escape') $('#fermerRecherche').click(); });
+    $('#ouvrirRecherche').addEventListener('click', () => { barre.classList.add('en-recherche'); champ.focus(); });
+    $('#fermerRecherche').addEventListener('click', () => {
+      const avait = !!etat.q.trim();
+      fermerRecherche();
+      if (avait) grille();
+      (large.matches ? champ : $('#ouvrirRecherche')).focus();
+    });
+    $('#dispo').addEventListener('change', e => { etat.dispo = e.target.checked; changerGrille(); });
+    $('#tri').addEventListener('change', e => { etat.tri = e.target.value; changerGrille(); });
   }
 
   /* ---------- Fiche produit ---------- */
@@ -712,7 +764,10 @@
     const a = e.target.closest('[data-ajout]');
     if (a) { ajouter(a.dataset.ajout, 1, a); return; }
     if (e.target.closest('[data-ouvrir-panier]')) { ouvrirPanier(); return; }
-    if (e.target.closest('[data-effacer]')) { etat.q = ''; const q = $('#q'); q.value = ''; grille(); q.focus(); return; }
+    if (e.target.closest('[data-effacer]')) { fermerRecherche(); etat.tri = ''; etat.dispo = false; $('#tri').value = ''; $('#dispo').checked = false; grille(); $('#etal').scrollIntoView({ block: 'nearest' }); return; }
+    /* Choisir un rayon pendant une recherche : on quitte la recherche. */
+    const rayon = e.target.closest('#rayons ul a');
+    if (rayon && etat.q) { fermerRecherche(); if (rayon.getAttribute('href') === (location.hash || '#/')) grille(); }
     const q = e.target.closest('[data-qte]');
     if (q) { qteFiche += +q.dataset.qte; majFiche(); return; }
     const pq = e.target.closest('[data-pq]');
@@ -768,7 +823,7 @@
     fermerPanier(false);
     if (!premiere) { clearTimeout(toastT); cacherToast(); }
     if (r.vue === 'catalogue' && avant.vue === 'catalogue' && $('#rayons')) {
-      if (etat.cat !== r.arg) { etat.cat = r.arg; document.title = (etat.cat ? nomCategorie(etat.cat) + ' — ' : '') + 'Boutique — Boulangerie W&M'; majOnglets(); changerGrille(); }
+      if (etat.cat !== r.arg) { if (etat.q) fermerRecherche(); etat.cat = r.arg; document.title = (etat.cat ? nomCategorie(etat.cat) + ' — ' : '') + 'Boutique — Boulangerie W&M'; majOnglets(); changerGrille(); }
       return;
     }
     if (avant.vue === 'catalogue') etat.defil = scrollY;

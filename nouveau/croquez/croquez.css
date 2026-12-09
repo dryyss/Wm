@@ -1,0 +1,105 @@
+/* Boulangerie W&M — design « Croquez le faux ».
+   Habillage coloré des éléments arrivés après la première version : bandeau et recherche de la boutique,
+   outils de tri, vue d'ensemble par rayon, mode d'emploi de la gestion, signature en pied de page.
+   Chargé après app.css et la feuille de la page ; les logiques (boutique.js, admin.js) sont les mêmes que dans le design sobre. */
+
+/* ---------- Boutique : bandeau photo et étiquette rouge ---------- */
+.entree.bandeau{position:relative;display:block;padding:0;background:var(--rouge);overflow:hidden}
+.bandeau-images{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
+.bandeau-images img{width:100%;height:clamp(230px,26vw,380px);object-fit:cover}
+.bandeau-texte{position:absolute;inset:0;display:grid;place-items:center;padding:1rem var(--marge)}
+.cartouche{position:relative;max-width:min(100%,36rem);padding:1.1rem 2rem 1.5rem;background:var(--rouge);color:var(--ivoire);rotate:-2deg;box-shadow:.55rem .55rem 0 var(--nuit)}
+.entree.bandeau .t1{font-size:clamp(2.5rem,6.6vw,5.4rem);animation:none}
+.entree-info{margin-top:.7rem;max-width:30rem;font-size:1.02rem;line-height:1.45}
+.entree-info .court{display:none}
+.cartouche .entree-note{position:absolute;right:-1.2rem;bottom:-1.5rem;margin:0;padding:.25rem .8rem;background:var(--citron);color:var(--nuit);font-size:1rem;white-space:nowrap;rotate:3deg;animation:none}
+@media (max-width:760px){
+  .bandeau-images{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bandeau-images img:nth-child(1),.bandeau-images img:nth-child(5){display:none}
+  .bandeau-images img{height:230px}
+  .cartouche{padding:.9rem 1.3rem 1.2rem}
+  .cartouche .entree-note{right:-.5rem;font-size:.9rem}
+}
+@media (max-width:1100px){
+  .entree-info .court{display:inline}
+  .entree-info .long{display:none}
+}
+
+/* ---------- Barre collante : la loupe, les rayons, le champ de recherche ---------- */
+.rayons{display:flex;align-items:center;min-height:56px;padding-inline:calc(var(--marge) - .7rem)}
+.rayons ul{flex:1;min-width:0;padding:0 1.8rem 0 .9rem;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 2.4rem),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 2.4rem),transparent)}
+.barre-loupe,.recherche-fermer{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;background:none;border:0;color:inherit;cursor:pointer}
+.barre-loupe{border-right:1px solid var(--trait)}
+.barre-loupe:hover,.recherche-fermer:hover{color:var(--rouge)}
+.barre-loupe svg,.recherche-barre svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.recherche-barre{display:none;flex:1;align-items:center;gap:.6rem;min-width:0;padding-left:.7rem}
+.recherche-barre input{flex:1;min-width:0;height:46px;padding:0;border:0;border-radius:0;background:none;font:520 1.06rem/1 var(--titre);color:var(--encre);outline:0;-webkit-appearance:none;appearance:none}
+.recherche-barre input::placeholder{color:var(--sourd);opacity:1}
+.recherche-barre input::-webkit-search-cancel-button{display:none}
+.recherche-barre:focus-within{box-shadow:inset 0 -4px 0 var(--rouge)}
+.rayons.en-recherche .barre-loupe,.rayons.en-recherche ul{display:none}
+.rayons.en-recherche .recherche-barre{display:flex}
+@media (min-width:900px){
+  .rayons{padding-inline:var(--marge)}
+  .rayons ul{padding-left:0}
+  .barre-loupe{display:none}
+  .rayons .recherche-barre{display:flex;flex:0 0 18rem;padding-left:1.1rem;border-left:1px solid var(--trait)}
+  .rayons.en-recherche ul{display:flex}
+  .recherche-fermer{visibility:hidden}
+  .rayons.en-recherche .recherche-fermer{visibility:visible}
+}
+
+/* ---------- Outils : nombre de produits, disponibilité, tri ---------- */
+.barre-outils{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 1.2rem;padding:.6rem var(--marge) 0;font-size:.95rem;color:var(--sourd)}
+.barre-outils-droite{display:flex;align-items:center;gap:1.3rem;margin-left:auto}
+.outil-dispo,.outil-tri{display:inline-flex;align-items:center;gap:.55rem;min-height:44px;cursor:pointer}
+.outil-dispo input{-webkit-appearance:none;appearance:none;display:grid;place-items:center;flex:none;width:20px;height:20px;margin:0;border:2px solid var(--encre);border-radius:0;background:none;cursor:pointer}
+.outil-dispo input:checked{background:var(--rouge);border-color:var(--rouge)}
+.outil-dispo input:checked::after{content:"";width:10px;height:5px;border:solid var(--ivoire);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.outil-dispo input:focus-visible,.outil-tri select:focus-visible{outline:2px solid var(--encre);outline-offset:3px}
+.outil-tri select{-webkit-appearance:none;appearance:none;min-height:34px;padding:.2rem 1.4rem .2rem 0;border:0;border-bottom:2px solid var(--encre);border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2317140f' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right .1rem center/11px 7px;font:520 1rem/1 var(--titre);color:var(--encre);cursor:pointer}
+
+/* ---------- Vue d'ensemble : une rangée par rayon, le reste derrière « Tout voir » ---------- */
+.etal>.rayon:first-child{padding-top:1.4rem}
+.rayon-tete .rayon-note{margin-left:0}
+.rayon-voir,.rayon-tete>.repere{margin-left:auto}
+.rayon-voir{display:inline-flex;align-items:center;min-height:44px;margin-block:-.9rem;font:500 .74rem/1 var(--texte);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;background:linear-gradient(currentColor,currentColor) 0 calc(100% - .75rem)/100% 2px no-repeat;transition:color .3s}
+.rayon-voir:hover{color:var(--rouge)}
+.rayon-apercu .case:nth-child(n+6){display:none}
+@media (max-width:1500px){.rayon-apercu .case:nth-child(n+5){display:none}}
+@media (max-width:1040px){.rayon-apercu .case:nth-child(n+4){display:none}}
+@media (max-width:680px){
+  .rayon-apercu .grille{display:flex;gap:.3rem;margin-inline:calc(-1*var(--marge));padding:.5rem var(--marge);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:var(--marge);scrollbar-width:none;overscroll-behavior-x:contain}
+  .rayon-apercu .grille::-webkit-scrollbar{display:none}
+  .rayon-apercu .case:nth-child(n){display:flex;flex:0 0 45vw;scroll-snap-align:start}
+  .rayon-apercu .case[data-voir]{opacity:1;transform:none}
+  .rayon-tete .rayon-note{flex-basis:100%;order:3}
+}
+
+/* ---------- Pied de page et signature de l'agence ---------- */
+.pied-app{align-items:center;padding-bottom:5.4rem;background:var(--nuit);color:color-mix(in srgb,var(--ivoire) 80%,transparent);border-top:0}
+.pied-app .bouton.plein{background:var(--or);border-color:var(--or);color:var(--nuit)}
+.pied-app .bouton.plein::before{background:var(--ivoire)}
+.credit-agence{display:inline-flex;align-items:center;gap:.8rem;min-height:48px;color:var(--ivoire);line-height:1.3}
+.credit-agence img{width:auto;height:44px}
+.credit-agence span{display:grid;font-size:.95rem}
+.credit-agence small{font-size:.72rem;letter-spacing:.04em;color:color-mix(in srgb,var(--ivoire) 70%,transparent)}
+.credit-agence:hover span{text-decoration:underline;text-underline-offset:.2em}
+
+/* ---------- Gestion : mode d'emploi, colonnes numérotées et leur consigne ---------- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.8rem;margin-bottom:1.2rem;padding:1rem 1.2rem;background:var(--citron);color:var(--nuit)}
+.guide p{flex:1 1 20rem;max-width:34rem}
+.guide-etapes{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .6rem;margin:0;padding:0;list-style:none;counter-reset:etape;font:520 1rem/1.2 var(--titre)}
+.guide-etapes li{display:flex;align-items:center;gap:.45rem;counter-increment:etape}
+.guide-etapes li::before{content:counter(etape)}
+.guide-etapes li::before,.colonne-tete h2 i{display:grid;place-items:center;flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--nuit);color:var(--ivoire);font:600 .85rem/1 var(--titre);font-style:normal;letter-spacing:0}
+.guide-etapes li:not(:last-child)::after{content:"";width:1.1rem;height:2px;margin-left:.15rem;background:var(--nuit)}
+.guide-ok{min-height:44px;margin-left:auto;padding:0 1.1rem;border:0;background:var(--nuit);color:var(--citron);font:500 .76rem/1 var(--texte);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.guide-ok:hover{background:var(--rouge);color:var(--ivoire)}
+.colonne-tete h2{display:flex;align-items:center;gap:.6rem}
+.colonne-aide{padding:.5rem 1rem;border:1px solid var(--trait);border-top:0;background:var(--papier);font-size:.92rem;color:var(--sourd)}
+.passe-demo{margin-top:1.6rem;font-size:.95rem;color:var(--sourd)}
+.passe-demo .lien{min-height:44px;padding:0;color:var(--encre);cursor:pointer}
+.v-commandes .recherche label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:899px){.colonne-aide{border-top:1px solid var(--trait);margin-bottom:.2rem}.guide-ok{margin-left:0}}
+@media (max-width:1023px){body:not(.ferme) .demo-wm{bottom:calc(var(--nav-h, 0px) + env(safe-area-inset-bottom) + 12px)}}

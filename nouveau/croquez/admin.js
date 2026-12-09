@@ -19,6 +19,10 @@
   const FAIT = { preparation: 'passe en préparation', prete: 'est prête', retiree: 'est remise au client', en_livraison: 'part en livraison', livree: 'est livrée' };
   const VIDE = { recue: 'Rien à lancer pour l’instant.', preparation: 'Aucune préparation en cours.', prete: 'Rien n’attend le client ni le livreur.', en_livraison: 'Aucun livreur sur la route.' };
   const TYPES = [['', 'Tout'], ['retrait', 'Retraits'], ['livraison', 'Livraisons']];
+  /* Ce qu'il y a à faire dans chaque colonne, dit simplement. */
+  const AIDE = { recue: 'Nouvelles commandes, à lancer', preparation: 'En cours de préparation', prete: 'Attendent le client ou le livreur', en_livraison: 'En route chez le client' };
+  /* Le mode d'emploi s'affiche tant qu'on n'a pas répondu « J'ai compris ». */
+  const guideVu = () => { try { return localStorage.getItem('wm-gestion-guide') === '1'; } catch { return false; } };
   const JOURS = [[1, 'Lun', 'lundi'], [2, 'Mar', 'mardi'], [3, 'Mer', 'mercredi'], [4, 'Jeu', 'jeudi'], [5, 'Ven', 'vendredi'], [6, 'Sam', 'samedi'], [0, 'Dim', 'dimanche']];
 
   /* ---------- Dates, nombres ---------- */
@@ -224,10 +228,9 @@
       ? `${pluriel(actives.length, 'commande en cours', 'commandes en cours')}${prochaine ? ` · prochaine à sortir${NB}: <b>${e(heureFr(prochaine.retrait.heure))}</b>${prochaine.retrait.date !== auj() ? ` (${e(jourCourt(prochaine.retrait.date).toLowerCase())})` : ''}` : ' · tout est prêt'}`
       : 'Aucune commande en cours.';
     const tete = `<header class="vue-tete">
-        <div><p class="repere">${e(WM.dateLongue(new Date()))}</p><h1 class="t2" tabindex="-1">Le passe</h1><p class="resume">${resume}</p></div>
+        <div><p class="repere">${e(WM.dateLongue(new Date()))}</p><h1 class="t2" tabindex="-1">${u.mode === 'histo' ? 'Commandes terminées' : 'Commandes en cours'}</h1><p class="resume">${resume}</p></div>
         <div class="vue-outils">
-          <div class="champ recherche"><label for="q-cmd">Chercher une commande</label><input id="q-cmd" type="search" data-q="cmd" value="${e(q)}" placeholder="Numéro ou nom" autocomplete="off" enterkeyhint="search"></div>
-          <button type="button" class="bouton plein simuler" data-act="simuler">Simuler une commande</button>
+          <div class="champ recherche"><label for="q-cmd">Chercher une commande</label><input id="q-cmd" type="search" data-q="cmd" value="${e(q)}" placeholder="Chercher : numéro ou nom" autocomplete="off" enterkeyhint="search"></div>
           <div class="segments" role="group" aria-label="Type de commande">${TYPES.map(([t, l]) => `<button type="button" data-act="type" data-type="${t}" aria-pressed="${u.type === t}">${l} <span>${nbType(t)}</span></button>`).join('')}</div>
           <div class="segments" role="group" aria-label="Commandes affichées">
             <button type="button" data-act="mode" data-mode="cours" aria-pressed="${u.mode === 'cours'}">En cours <span data-compte="cours">${actives.length}</span></button>
@@ -268,17 +271,24 @@
     const ailleurs = q ? passees.filter(c => correspond(c, q)).length : 0;
     const col = etat => { const l = vues.filter(c => c.etat === etat); return { etat, l }; };
     const cols = COURS.map(col);
-    return `<section class="vue v-commandes" data-cle="commandes">${tete}
+    const guide = guideVu() ? '' : `<aside class="guide" data-cle="guide" aria-label="Mode d’emploi">
+        <p><b>Comment ça marche.</b> Chaque commande a un seul bouton noir. Un appui la fait passer à l’étape suivante. Une fois remise ou livrée, elle part dans l’historique.</p>
+        <ol class="guide-etapes"><li>Reçue</li><li>En préparation</li><li>Prête</li><li>En livraison, si besoin</li></ol>
+        <button type="button" class="guide-ok" data-act="guide-ok">J’ai compris</button>
+      </aside>`;
+    return `<section class="vue v-commandes" data-cle="commandes">${tete}${guide}
       <div class="etats" role="group" aria-label="État affiché" data-cle="etats">${cols.map(c => `<button type="button" data-act="onglet" data-etat="${c.etat}" aria-pressed="${u.onglet === c.etat}"><span>${WM.ETATS_NOMS[c.etat]}</span><b data-compte="o-${c.etat}">${c.l.length}</b></button>`).join('')}</div>
       ${q && !vues.length ? `<div class="vide" data-cle="rien"><h2 class="t3">Aucune commande en cours pour «${NB}${e(q)}${NB}».</h2><p class="sourd">Vérifiez le numéro ou le nom${ailleurs ? `, ou regardez dans l’historique${NB}: ${pluriel(ailleurs, 'commande y correspond', 'commandes y correspondent')}.` : '.'}</p><p class="vide-actions"><button type="button" class="bouton" data-act="q-raz">Effacer la recherche</button>${ailleurs ? '<button type="button" class="bouton plein" data-act="mode" data-mode="histo">Ouvrir l’historique</button>' : ''}</p></div>` : ''}
       <div class="passe" data-onglet="${u.onglet}" data-cle="passe"${q && !vues.length ? ' hidden' : ''}>
-        ${cols.map(c => `<section class="colonne" data-etat="${c.etat}" data-cle="col-${c.etat}" aria-label="${WM.ETATS_NOMS[c.etat]}${NB}: ${pluriel(c.l.length, 'commande', 'commandes')}">
-          <header class="colonne-tete"><h2>${WM.ETATS_NOMS[c.etat]}</h2><b data-compte="c-${c.etat}">${c.l.length}</b></header>
+        ${cols.map((c, i) => `<section class="colonne" data-etat="${c.etat}" data-cle="col-${c.etat}" aria-label="${WM.ETATS_NOMS[c.etat]}${NB}: ${pluriel(c.l.length, 'commande', 'commandes')}">
+          <header class="colonne-tete"><h2><i aria-hidden="true">${i + 1}</i>${WM.ETATS_NOMS[c.etat]}</h2><b data-compte="c-${c.etat}">${c.l.length}</b></header>
+          <p class="colonne-aide" data-cle="aide">${AIDE[c.etat]}</p>
           <ul class="tickets">${c.l.map(ticket).join('')}</ul>
           ${c.l.length ? '' : `<p class="colonne-vide" data-cle="vide">${VIDE[c.etat]}</p>`}
         </section>`).join('')}
       </div>
       ${!actives.length ? `<p class="passe-note">Les nouvelles commandes apparaissent ici toutes seules, sans recharger la page.</p>` : ''}
+      <p class="passe-demo" data-cle="demo">Démonstration${NB}: <button type="button" class="lien" data-act="simuler">faire arriver une commande d’essai</button></p>
     </section>`;
   }
 
@@ -438,7 +448,7 @@
     const libres = cren.reduce((s, c) => s + c.restant, 0), pleins = cren.filter(c => !c.restant).length;
     const prochains = Array.from({ length: 7 }, (_, i) => decale(i));
     return `<section class="vue v-creneaux" data-cle="creneaux">
-      <header class="vue-tete"><div><p class="repere">Click &amp; collect</p><h1 class="t2" tabindex="-1">Créneaux et réglages</h1><p class="resume">Chaque changement est enregistré tout de suite et s’applique à la boutique.</p></div></header>
+      <header class="vue-tete"><div><p class="repere">Click &amp; collect</p><h1 class="t2" tabindex="-1">Horaires et réglages</h1><p class="resume">Chaque changement est enregistré tout de suite et s’applique à la boutique.</p></div></header>
 
       <div class="ouverture ${r.boutiqueOuverte ? 'oui' : 'non'}" data-cle="ouv">
         <div><p class="t3">${r.boutiqueOuverte ? 'La commande en ligne est ouverte.' : 'La commande en ligne est fermée.'}</p><p>${r.boutiqueOuverte ? 'Les clients peuvent commander et choisir un créneau de retrait.' : 'Les clients voient la vitrine mais ne peuvent plus valider de commande.'}</p></div>
@@ -556,7 +566,7 @@
     const jl = d => new Intl.DateTimeFormat('fr-FR', { weekday: 'short' }).format(midi(d));
     const topMax = Math.max(...s.top.map(t => t.qte), 1);
     return `<section class="vue v-chiffres" data-cle="chiffres">
-      <header class="vue-tete"><div><p class="repere">${e(WM.dateLongue(new Date()))}</p><h1 class="t2" tabindex="-1">Chiffres</h1></div></header>
+      <header class="vue-tete"><div><p class="repere">${e(WM.dateLongue(new Date()))}</p><h1 class="t2" tabindex="-1">Ventes</h1></div></header>
 
       <div class="bilan">
         <div class="bilan-jour">
@@ -642,6 +652,7 @@
     'voir-ruptures': () => { ui.prod.filtre = 'ruptures'; ui.prod.q = ''; },
     reinit: () => reinitialiser(),
     type: b => { ui.cmd.type = b.dataset.type; rendre(); },
+    'guide-ok': () => { try { localStorage.setItem('wm-gestion-guide', '1'); } catch { /* stockage indisponible : le mode d'emploi reste affiché */ } rendre(); },
     simuler: () => { WM.simulerCommande(); Object.assign(ui.cmd, { mode: 'cours', onglet: 'recue', q: '' }); rendre(); },
     'livr-active': () => { const a = !WM.livraison().active; WM.majLivraison({ active: a }); toast(a ? 'La livraison à domicile est proposée.' : 'La livraison à domicile est désactivée.'); },
   };

@@ -147,16 +147,18 @@
       return;
     }
     let i = 0;
-    const tete = (id, titre, n, voir) => `<header class="rayon-tete"><h2 class="t2" id="rayon-${id}">${esc(titre)}</h2>${voir
+    const tete = (id, titre, n, voir, note = '') => `<header class="rayon-tete"><h2 class="t2" id="rayon-${id}">${esc(titre)}</h2>${note}${voir
       ? `<a class="rayon-voir" href="#/c/${id}">Tout voir<span class="sr"> le rayon ${esc(titre)}</span>${NB}·${NB}${n}</a>`
       : `<p class="repere">${pluriel(n, 'produit', 'produits')}</p>`}</header>`;
+    /* Note manuscrite du rayon des trompe-l'œil : visible dans le design coloré, masquée dans le design sobre. */
+    const NOTE = '<p class="note-main rayon-note" aria-hidden="true">aucun de ces fruits n’a poussé</p>';
     if (q || etat.tri) {
       const titre = q ? `Résultats pour « ${q} »` : etat.cat ? nomCategorie(etat.cat) : 'Toute la boutique';
       el.innerHTML = `<section class="rayon" aria-labelledby="rayon-liste">${tete('liste', titre, liste.length, false)}<ul class="grille">${liste.map(p => carte(p, i++)).join('')}</ul></section>`;
     } else {
       el.innerHTML = cats.map(c => {
         const ps = liste.filter(p => p.cat === c.id); if (!ps.length) return '';
-        return `<section class="rayon${apercu ? ' rayon-apercu' : ''}" aria-labelledby="rayon-${c.id}">${tete(c.id, c.nom, ps.length, apercu && ps.length > 3)}<ul class="grille">${(apercu ? ps.slice(0, APERCU) : ps).map(p => carte(p, i++)).join('')}</ul></section>`;
+        return `<section class="rayon${apercu ? ' rayon-apercu' : ''}" aria-labelledby="rayon-${c.id}">${tete(c.id, c.nom, ps.length, apercu && ps.length > 3, ps.every(colore) ? NOTE : '')}<ul class="grille">${(apercu ? ps.slice(0, APERCU) : ps).map(p => carte(p, i++)).join('')}</ul></section>`;
       }).join('');
     }
     observer(el);
@@ -179,6 +181,7 @@
         <div class="bandeau-images" aria-hidden="true">${['plateau', 'beignets', 'etal', 'coupes', 'panier'].map(n => `<img src="assets/photos/${n}.jpg" alt="" width="478" height="806">`).join('')}</div>
         <div class="bandeau-texte"><div class="cartouche">
           <h1 class="t1" tabindex="-1">La boutique</h1>
+          <p class="note-main entree-note" aria-hidden="true">et tout se mange</p>
           <p class="entree-info"><span class="court">Retrait en boutique, du lundi au samedi</span><span class="long">Vous choisissez ici, on prépare votre boîte. Retrait au 1${NB}rue de Sainte-Geneviève, du lundi au samedi, de 6${NB}h à 21${NB}h.</span></p>
         </div></div>
       </section>
