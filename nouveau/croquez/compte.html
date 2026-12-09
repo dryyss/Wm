@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mon compte — Boulangerie W&amp;M</title>
+<meta name="description" content="Suivez vos commandes à retirer à la Boulangerie W&amp;M, retrouvez les précédentes et remplissez votre carte de fidélité.">
+<meta name="theme-color" content="#14120f">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preload" href="../assets/fonts/bricolage-grotesque-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="compte.css">
+</head>
+<body>
+
+<a class="evite" href="#vue">Aller au contenu</a>
+
+<header class="tete"><a class="marque" href="index.html"><img src="../assets/logo-or.png" alt="" width="42" height="42"><span>Boulangerie W&amp;M</span></a><nav class="menu" aria-label="Navigation"><a href="index.html">La vitrine</a><a href="boutique.html">Boutique</a><a href="compte.html" aria-current="page">Mon compte</a><a href="boutique.html#/panier">Panier<span class="compte-nb" id="panierNb">0</span></a></nav></header>
+<p class="demo">Démonstration&nbsp;: les comptes sont enregistrés dans ce navigateur uniquement.</p>
+
+<main id="vue" class="vue" tabindex="-1">
+  <noscript><p class="sans-js">Cet espace a besoin de JavaScript pour afficher votre compte et vos commandes.</p></noscript>
+</main>
+
+<footer class="pied-app">
+  <p>Boulangerie W&amp;M, 1 rue de Sainte-Geneviève, 91240 Saint-Michel-sur-Orge</p>
+  <p>Du lundi au samedi, de 6&nbsp;h à 21&nbsp;h</p>
+</footer>
+
+<!-- Annulation d'une commande -->
+<dialog class="dialogue" id="dlgAnnuler" aria-labelledby="dlgAnnulerTitre" aria-describedby="dlgAnnulerTexte">
+  <h2 class="t3" id="dlgAnnulerTitre"></h2>
+  <p id="dlgAnnulerTexte"></p>
+  <div class="dialogue-actions">
+    <button class="bouton" type="button" data-fermer autofocus>Garder ma commande</button>
+    <button class="bouton danger" type="button" id="dlgAnnulerOui">Annuler la commande</button>
+  </div>
+</dialog>
+
+<!-- Suppression du compte -->
+<dialog class="dialogue" id="dlgSupprimer" aria-labelledby="dlgSupprimerTitre" aria-describedby="dlgSupprimerTexte">
+  <form id="formSupprimer" novalidate>
+    <h2 class="t3" id="dlgSupprimerTitre"></h2>
+    <p id="dlgSupprimerTexte">Votre nom, votre téléphone, vos points de fidélité et l’accès à vos commandes seront effacés de ce navigateur. Les commandes déjà passées restent connues de la boutique. Rien ne pourra être récupéré.</p>
+    <div class="champ">
+      <label for="supprEmail">Pour confirmer, saisissez votre adresse e-mail</label>
+      <input id="supprEmail" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="supprEmail-e">
+      <p class="erreur" id="supprEmail-e" hidden></p>
+    </div>
+    <div class="dialogue-actions">
+      <button class="bouton" type="button" data-fermer>Garder mon compte</button>
+      <button class="bouton danger" type="submit">Supprimer mon compte</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="store.js"></script>
+<script src="compte.js"></script>
+<script src="demo.js" defer></script>
+</body>
+</html>

@@ -7,6 +7,7 @@
     { href: 'boutique.html', nom: 'La boutique', detail: 'Catalogue, panier, click & collect' },
     { href: 'compte.html', nom: 'Espace client', detail: 'demo@wm.test · demo1234', cle: 'client' },
     { href: 'admin.html', nom: 'Espace admin', detail: 'Code d’accès : wm2026', cle: 'admin' },
+    { href: 'croquez/index.html', nom: 'Voir l’autre design', detail: '« Croquez le faux », plus coloré' },
   ];
   const ici = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
@@ -50,7 +51,7 @@
     <button type="button" class="demo-wm-bouton" aria-expanded="false" aria-controls="demoWmMenu">Démo <i aria-hidden="true">▴</i></button>`;
   document.body.append(racine);
 
-  const bouton = racine.querySelector('button'), menu = racine.querySelector('ul');
+  const bouton = racine.querySelector('.demo-wm-bouton'), menu = racine.querySelector('ul');
   const basculer = ouvrir => {
     racine.toggleAttribute('data-ouvert', ouvrir);
     bouton.setAttribute('aria-expanded', String(ouvrir));

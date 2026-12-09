@@ -1,11 +1,11 @@
 /* Boulangerie W&M — « Croquez le faux ». Bricolage Grotesque pour l’affiche,
    Jost pour la lecture et Playwrite pour les annotations de l’atelier. */
 
-@font-face{font-family:"Bricolage Grotesque";src:url(assets/fonts/bricolage-grotesque-latin-variable.woff2) format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
-@font-face{font-family:Playwrite;src:url(assets/fonts/playwrite-fr-moderne-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Jost;src:url(assets/fonts/jost-latin-300-normal.woff2) format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:Jost;src:url(assets/fonts/jost-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Jost;src:url(assets/fonts/jost-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(../assets/fonts/bricolage-grotesque-latin-variable.woff2) format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
+@font-face{font-family:Playwrite;src:url(../assets/fonts/playwrite-fr-moderne-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Jost;src:url(../assets/fonts/jost-latin-300-normal.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:Jost;src:url(../assets/fonts/jost-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Jost;src:url(../assets/fonts/jost-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
 
 @property --fond{syntax:"<color>";inherits:true;initial-value:#c9142a}
 @property --encre{syntax:"<color>";inherits:true;initial-value:#f2eee5}

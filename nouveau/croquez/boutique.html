@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Boutique — Boulangerie W&amp;M</title>
+<meta name="description" content="Commandez les pâtisseries en trompe-l’œil de la Boulangerie W&amp;M et retirez-les en boutique à Saint-Michel-sur-Orge.">
+<meta name="theme-color" content="#14120f">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preload" href="../assets/fonts/bricolage-grotesque-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="boutique.css">
+</head>
+<body>
+
+<a class="evite" href="#vue">Aller au contenu</a>
+
+<header class="tete"><a class="marque" href="index.html"><img src="../assets/logo-or.png" alt="" width="42" height="42"><span>Boulangerie W&amp;M</span></a><nav class="menu" aria-label="Navigation"><a href="index.html">La vitrine</a><a href="boutique.html" aria-current="page">Boutique</a><a href="compte.html">Mon compte</a><button type="button" id="ouvrirPanier">Panier<span class="compte-nb" id="panierNb">0</span></button></nav></header>
+
+<p class="demo">Démonstration&nbsp;: les commandes et le paiement sont simulés, rien n’est débité.</p>
+
+<main id="vue" tabindex="-1">
+  <noscript><p class="sans-js">La boutique en ligne a besoin de JavaScript. Vous pouvez aussi passer nous voir&nbsp;: 1 rue de Sainte-Geneviève, 91240 Saint-Michel-sur-Orge, du lundi au samedi, 6&nbsp;h – 21&nbsp;h.</p></noscript>
+</main>
+
+<footer class="pied-app">
+  <p>Boulangerie W&amp;M · 1 rue de Sainte-Geneviève, 91240 Saint-Michel-sur-Orge</p>
+  <p>Retrait en boutique ou livraison, du lundi au samedi, 6&nbsp;h – 21&nbsp;h</p>
+  <a class="bouton plein pied-client-bouton" href="compte.html">Mon espace client <span aria-hidden="true">→</span></a>
+</footer>
+
+<div class="voile" id="voile"></div>
+<aside class="panier" id="panier" role="dialog" aria-modal="true" aria-labelledby="panierTitre" inert>
+  <header class="panier-tete">
+    <h2 class="t2" id="panierTitre" tabindex="-1">Votre panier</h2>
+    <button type="button" class="panier-fermer" id="fermerPanier">Fermer</button>
+  </header>
+  <div class="panier-corps" id="panierCorps"></div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="store.js"></script>
+<script src="boutique.js"></script>
+<script src="demo.js" defer></script>
+</body>
+</html>

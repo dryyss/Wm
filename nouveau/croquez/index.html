@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Boulangerie W&amp;M — Croquez le faux</title>
+<meta name="description" content="Pâtisseries en trompe-l’œil façonnées chaque matin à Saint-Michel-sur-Orge. Pomme, mangue, citron, pêche : rien n’est ce qu’il paraît.">
+<meta name="theme-color" content="#14120f">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preload" href="../assets/fonts/bricolage-grotesque-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<noscript><style>.seuil{display:none}body.is-loading{overflow:auto}body.is-loading .tete{opacity:1;transform:none}body.is-loading .hero-titre .ligne>span,.ligne>span{transform:none}body.is-loading .hero-pile,body.is-loading .hero-sat,.cache{clip-path:none}[data-voir]{opacity:1;transform:none}.cache img{transform:none}.eventail{--o:1}[data-voir]>*{clip-path:none;transform:none}.compar{clip-path:none}.coupe-aplat{transform:none}.index h3,.index p{opacity:1}.apercu{display:none}</style></noscript>
+</head>
+<body class="is-loading">
+
+<a class="skip" href="#pieces">Aller aux pièces</a>
+
+<!-- Ouverture -->
+<div class="seuil" id="seuil" aria-hidden="true">
+  <div class="seuil-volet haut"></div>
+  <div class="seuil-volet bas"></div>
+  <div class="seuil-centre">
+    <svg class="seuil-anneau" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" pathLength="100"/></svg>
+    <img src="../assets/logo-or.png" alt="" width="84" height="84">
+  </div>
+  <p class="seuil-compte"><span id="compte">00</span></p>
+  <p class="seuil-mot">On ouvre la vitrine</p>
+</div>
+
+<div class="curseur dehors" id="curseur" aria-hidden="true"><span></span></div>
+
+<header class="tete" id="tete">
+  <a class="marque" href="#haut" aria-label="Boulangerie W&amp;M, retour en haut">
+    <img src="../assets/logo-or.png" alt="" width="42" height="42">
+    <span>Boulangerie W&amp;M</span>
+  </a>
+  <nav class="menu" aria-label="Navigation principale">
+    <a href="#pieces">Les pièces</a>
+    <a href="#coupe">La coupe</a>
+    <a href="#vitrine">La vitrine</a>
+    <a href="#commande">Sur commande</a>
+  </nav>
+  <div class="tete-fin">
+    <a class="etat" href="#venir"><b id="pastille"></b><span class="long" id="etat">Saint-Michel-sur-Orge</span><span class="court" id="etatCourt"></span></a>
+    <a class="tete-compte" href="compte.html">Mon compte</a>
+    <a class="tete-boutique" href="boutique.html">Boutique</a>
+  </div>
+</header>
+
+<main id="haut">
+
+  <!-- 1. Héro -->
+  <section class="hero" data-theme="hero">
+    <p class="hero-sur"><span>Pâtisserie en trompe-l’œil</span><span>Essonne, 91</span></p>
+
+    <div class="hero-scene">
+    <h1 class="hero-titre" aria-label="Croquez le faux.">
+      <span class="ligne l1" aria-hidden="true"><span>Croquez</span></span>
+      <span class="ligne l1 contour" aria-hidden="true"><span>Croquez</span></span>
+      <span class="ligne l2" aria-hidden="true"><span><em>le faux.</em></span></span>
+    </h1>
+
+    <figure class="hero-cadre" id="heroCadre">
+      <div class="hero-pile" id="heroPile">
+        <img data-c="#c9142a" data-e="#f2eee5" src="../assets/photos/pomme.jpg" alt="Pomme rouge en trompe-l’œil présentée sur un plateau doré" width="472" height="834" data-nom="La Pomme" class="on">
+        <img data-c="#f39a6b" data-e="#14120f" src="../assets/photos/peche.jpg" alt="Pêche en trompe-l’œil sur un plateau doré" width="472" height="834" data-nom="La Pêche" decoding="async">
+        <img data-c="#f2a30f" data-e="#14120f" src="../assets/photos/mangue.jpg" alt="Mangue en trompe-l’œil tenue dans des gants noirs" width="472" height="834" data-nom="La Mangue" decoding="async">
+        <img data-c="#6b4423" data-e="#f2eee5" src="../assets/photos/coco.jpg" alt="Noisette dorée en trompe-l’œil" width="473" height="834" data-nom="La Noisette" decoding="async">
+        <img data-c="#3a2a22" data-e="#f2eee5" src="../assets/photos/cafe.jpg" alt="Grain de café géant en trompe-l’œil" width="472" height="834" data-nom="Le Grain de café" decoding="async">
+      </div>
+      <figcaption><span id="heroNom">La Pomme</span></figcaption>
+    </figure>
+
+    <figure class="hero-sat s1" data-prof=".9"><img src="../assets/photos/plateau.jpg" alt="" width="472" height="834"></figure>
+    <figure class="hero-sat s2" data-prof="-1.3"><img src="../assets/photos/vitrine.jpg" alt="" width="478" height="806"></figure>
+
+    <p class="note" aria-hidden="true">ceci est un gâteau <svg viewBox="0 0 60 28"><path d="M2 20C16 4 38 3 57 15M57 15l-11-2M57 15l-3-10"/></svg></p>
+    </div>
+
+    <div class="hero-bas">
+      <div class="hero-texte">
+        <p>Des fruits moulés, floqués, peints à la main chaque matin. Jusqu’au premier coup de cuillère, personne n’y croit.</p>
+        <a class="bouton plein hero-catalogue" data-aimant href="boutique.html"><span>Voir le catalogue <span aria-hidden="true">→</span></span></a>
+      </div>
+      <div class="hero-commandes" aria-label="Défilement des pâtisseries" role="group">
+        <button id="heroPause" type="button" aria-controls="heroPile" aria-label="Mettre le défilement en pause">Pause</button>
+        <button id="heroSuite" type="button" aria-controls="heroPile">Pièce suivante</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Bandeau -->
+  <section class="bande" data-theme="hero" aria-hidden="true">
+    <div class="bande-rang" data-sens="1">
+      <div class="bande-piste">
+        <span>La Pomme</span><b style="--i:url(../assets/photos/pomme.jpg)"></b>
+        <span class="vide">La Mangue</span><b style="--i:url(../assets/photos/mangue.jpg)"></b>
+        <span>Le Citron</span><b style="--i:url(../assets/photos/citron.jpg)"></b>
+        <span class="vide">La Pêche</span><b style="--i:url(../assets/photos/peche.jpg)"></b>
+      </div>
+    </div>
+    <div class="bande-rang" data-sens="-1">
+      <div class="bande-piste">
+        <span class="vide">La Framboise</span><b style="--i:url(../assets/photos/framboise.jpg)"></b>
+        <span>La Pistache</span><b style="--i:url(../assets/photos/pistache.jpg)"></b>
+        <span class="vide">La Noisette</span><b style="--i:url(../assets/photos/coco.jpg)"></b>
+        <span>Le Grain de café</span><b style="--i:url(../assets/photos/cafe.jpg)"></b>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. La maison -->
+  <section class="maison" id="maison" data-theme="jour">
+    <p class="repere">La maison</p>
+    <div class="maison-duo">
+      <figure class="maison-vue" data-voir="net">
+        <div class="cache"><img src="../assets/photos/plateau.jpg" alt="Le plateau de trompe-l’œil vu de loin, rangé comme un étal de fruits" width="472" height="834" loading="lazy"></div>
+        <figcaption><span class="maison-dist">De loin</span><span class="maison-phrase"><span class="ligne"><span>on dirait un étal</span></span><span class="ligne"><span>de primeur.</span></span></span></figcaption>
+      </figure>
+      <figure class="maison-vue" data-voir="net">
+        <div class="cache"><img src="../assets/photos/pomme-ouverte.jpg" alt="La pomme en trompe-l’œil ouverte : mousse, cœur de fruits et biscuit" width="473" height="834" loading="lazy"></div>
+        <figcaption><span class="maison-dist">De près</span><span class="maison-phrase"><span class="ligne"><span>c’est une vitrine</span></span><span class="ligne"><span>de pâtissier.</span></span></span></figcaption>
+      </figure>
+    </div>
+    <ol class="maison-gestes" data-voir>
+      <li><span>01</span>Moulé</li>
+      <li><span>02</span>Floqué</li>
+      <li><span>03</span>Peint à la main</li>
+      <li><span>04</span>Garni comme un entremets</li>
+    </ol>
+    <div class="actions maison-actions" data-voir>
+      <a class="bouton plein" data-aimant href="boutique.html"><span>Voir tout le catalogue <span aria-hidden="true">→</span></span></a>
+    </div>
+  </section>
+
+  <!-- 4. Les pièces : défilement horizontal -->
+  <section class="pieces" id="pieces" data-theme="pieces" aria-label="Les pièces en trompe-l’œil">
+    <div class="pieces-fixe">
+      <p class="pieces-fond" aria-hidden="true" id="piecesFond">Trompe-l’œil</p>
+      <div class="pieces-piste" id="piecesPiste">
+
+        <div class="pieces-intro">
+          <p class="repere">Les pièces</p>
+          <h2>Les dix fruits<br>de la vitrine</h2>
+          <p>Posés un par un sur leur carreau blanc. Passez-les en revue, la couleur change avec le fruit.</p>
+          <span class="glisse" aria-hidden="true">Continuez de défiler <i>→</i></span>
+        </div>
+
+        <article class="piece" data-c="#c9142a" data-e="#f2eee5"><a href="boutique.html#/p/pomme"><figure><img src="../assets/photos/pomme.jpg" alt="La Pomme, coque rouge miroir" width="472" height="834" decoding="async"></figure><h3>La Pomme</h3><p>Coque rouge miroir, cœur de fruits rouges.</p><span class="piece-voir">Voir la fiche</span></a></article>
+        <article class="piece" data-c="#f2a30f" data-e="#14120f"><a href="boutique.html#/p/mangue"><figure><img src="../assets/photos/mangue.jpg" alt="La Mangue, velours orangé" width="472" height="834" decoding="async"></figure><h3>La Mangue</h3><p>Velours orangé, cœur fruité.</p><span class="piece-voir">Voir la fiche</span></a></article>
+        <article class="piece" data-c="#d81b5a" data-e="#f2eee5"><a href="boutique.html#/p/framboise"><figure><img src="../assets/photos/framboise.jpg" alt="La Framboise, moulée grain par grain" width="473" height="834" decoding="async"></figure><h3>La Framboise</h3><p>Grain par grain, comme la vraie.</p><span class="piece-voir">Voir la fiche</span></a></article>
+        <article class="piece" data-c="#f4d21f" data-e="#14120f"><a href="boutique.html#/p/citron"><figure><img src="../assets/photos/citron.jpg" alt="Le Citron ouvert sur son cœur coulant" width="472" height="834" decoding="async"></figure><h3>Le Citron</h3><p>Écorce jaune, cœur coulant.</p><span class="piece-voir">Voir la fiche</span></a></article>
+        <article class="piece" data-c="#f39a6b" data-e="#14120f"><a href="boutique.html#/p/peche"><figure><img src="../assets/photos/peche.jpg" alt="La Pêche au duvet de velours" width="472" height="834" decoding="async"></figure><h3>La Pêche</h3><p>Duvet de velours, cœur tendre.</p><span class="piece-voir">Voir la fiche</span></a></article>
+        <article class="piece" data-c="#6b4423" data-e="#f2eee5"><a href="boutique.html#/p/coco"><figure><img src="../assets/photos/coco.jpg" alt="La Noisette dorée au pinceau" width="473" height="834" decoding="async"></figure><h3>La Noisette</h3><p>Coque dorée au pinceau.</p><span class="piece-voir">Voir la fiche</span></a></article>
+        <article class="piece" data-c="#3a2a22" data-e="#f2eee5"><a href="boutique.html#/p/cafe"><figure><img src="../assets/photos/cafe.jpg" alt="Le Grain de café poudré" width="472" height="834" decoding="async"></figure><h3>Le Grain de café</h3><p>Poudré, intense.</p><span class="piece-voir">Voir la fiche</span></a></article>
+        <article class="piece" data-c="#b9cf7a" data-e="#14120f"><a href="boutique.html#/p/pistache"><figure><img src="../assets/photos/pistache.jpg" alt="La Pistache présentée avec sa coquille" width="472" height="834" decoding="async"></figure><h3>La Pistache</h3><p>Présentée avec sa coquille.</p><span class="piece-voir">Voir la fiche</span></a></article>
+        <article class="piece" data-c="#a80f2a" data-e="#f2eee5"><a href="boutique.html#/p/fruit-rouge"><figure><img src="../assets/photos/fruit-rouge.jpg" alt="Le Litchi, sphère aux éclats" width="478" height="806" decoding="async"></figure><h3>Le Litchi</h3><p>Sphère aux éclats, sablé croquant.</p><span class="piece-voir">Voir la fiche</span></a></article>
+        <article class="piece" data-c="#e3c9a0" data-e="#14120f"><a href="boutique.html#/p/fruits-secs"><figure><img src="../assets/photos/fruits-secs.jpg" alt="Les Minis fruits secs, tous faux" width="472" height="834" decoding="async"></figure><h3>Les Minis fruits secs</h3><p>Cajou, amande, noisette. Tous faux.</p><span class="piece-voir">Voir la fiche</span></a></article>
+
+        <div class="pieces-fin">
+          <p>Voilà, vous les avez tous vus. Reste à choisir.</p>
+          <a class="bouton plein" href="boutique.html"><span>Commander en ligne</span></a>
+        </div>
+      </div>
+      <div class="pieces-jauge" aria-hidden="true"><span id="piecesNum">01</span><i><u id="piecesBarre"></u></i><span>10</span></div>
+    </div>
+  </section>
+
+  <!-- 5. La coupe -->
+  <section class="coupe" id="coupe" data-theme="pistache">
+    <p class="repere">La coupe</p>
+    <h2 class="coupe-titre" data-lignes>
+      <span class="ligne" data-para="-16,0,0" data-para-m="-26,0,0"><span>On l’ouvre ?</span></span>
+    </h2>
+
+    <div class="coupe-corps">
+      <div class="coupe-texte">
+        <p data-voir="rideau"><span>Faites glisser le trait sur la pomme. Sous la coque rouge, il y a une mousse, un cœur de fruits rouges et un biscuit.</span></p>
+        <div class="coupe-autres">
+          <figure data-voir="net" data-para="0,-.1,-5" data-para-m="0,-.07,-5"><div class="cache"><img src="../assets/photos/citron.jpg" alt="Citron en trompe-l’œil ouvert en deux" width="472" height="834" loading="lazy"></div><figcaption>Le Citron<br><span>cœur coulant</span></figcaption></figure>
+          <figure data-voir="net" data-para="0,.12,6" data-para-m="0,.09,6"><div class="cache"><img src="../assets/photos/pistache.jpg" alt="Pistache en trompe-l’œil croquée" width="472" height="834" loading="lazy"></div><figcaption>La Pistache<br><span>praliné, croustillant</span></figcaption></figure>
+        </div>
+      </div>
+
+      <div class="coupe-scene">
+        <p class="note" aria-hidden="true">tirez par ici <svg viewBox="0 0 60 28"><path d="M2 20C16 4 38 3 57 15M57 15l-11-2M57 15l-3-10"/></svg></p>
+        <div class="coupe-cadre" data-voir="net" data-para="0,-.07,-6" data-para-m="0,-.04,-6">
+          <span class="coupe-aplat" aria-hidden="true" data-para="0,.2,9" data-para-m="0,.14,9"></span>
+          <div class="compar" id="compar" style="--p:100%">
+            <img src="../assets/photos/pomme-ouverte.jpg" alt="La Pomme ouverte, révélant son cœur de fruits rouges" width="473" height="834" loading="lazy">
+            <div class="compar-dessus"><img src="../assets/photos/pomme.jpg" alt="La Pomme entière, coque rouge miroir" width="472" height="834" loading="lazy"></div>
+            <span class="compar-trait" aria-hidden="true"><b>←&nbsp;→</b></span>
+            <span class="compar-mot g" aria-hidden="true">Dehors</span>
+            <span class="compar-mot d" aria-hidden="true">Dedans</span>
+            <input type="range" min="0" max="100" value="100" id="comparPlage" aria-label="Découper la pomme : de entière à ouverte">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. La vitrine : index -->
+  <section class="vitrine" id="vitrine" data-theme="vitrine">
+    <header class="vitrine-tete">
+      <p class="repere">La vitrine</p>
+      <h2 class="titre" data-lignes>
+        <span class="ligne" data-para="-5,0,0" data-para-m="-9,0,0"><span>Le reste de la boutique</span></span>
+      </h2>
+    </header>
+
+    <div class="vitrine-corps">
+      <ul class="index" id="index">
+        <li data-c="#f4d21f" data-e="#14120f" data-voir="net"><a href="boutique.html#/c/flans"><figure class="index-photo cache" data-para-m="0,0,-6"><img data-para-m="0,-.08,0" src="../assets/photos/flan-vanille.jpg" alt="" width="478" height="806" loading="lazy"></figure><h3 data-para-m="9,0,0">Flans</h3><p>Flan Diamant et flans à la part. Vanille, pistache, noisette, chocolat, cacahuète.</p></a></li>
+        <li data-c="#c4154f" data-e="#f2eee5" data-voir="net"><a href="boutique.html#/c/cheesecakes"><figure class="index-photo cache" data-para-m="0,0,6"><img data-para-m="0,-.08,0" src="../assets/photos/coupes.jpg" alt="" width="478" height="806" loading="lazy"></figure><h3 data-para-m="-9,0,0">Cheesecakes</h3><p>Pistache, crème brûlée, mangue, fraise, spéculoos.</p></a></li>
+        <li data-c="#f39a6b" data-e="#14120f" data-voir="net"><a href="boutique.html#/p/rolls"><figure class="index-photo cache" data-para-m="0,0,-6"><img data-para-m="0,-.08,0" src="../assets/photos/rolls.jpg" alt="" width="478" height="806" loading="lazy"></figure><h3 data-para-m="9,0,0">Crookie Rolls</h3><p>Pâte feuilletée, crémeux, fond cookie.</p></a></li>
+        <li data-c="#f2a30f" data-e="#14120f" data-voir="net"><a href="boutique.html#/p/beignets"><figure class="index-photo cache" data-para-m="0,0,6"><img data-para-m="0,-.08,0" src="../assets/photos/beignets.jpg" alt="" width="478" height="806" loading="lazy"></figure><h3 data-para-m="-9,0,0">Beignets garnis</h3><p>Le bar à beignets : une dizaine de saveurs.</p></a></li>
+        <li data-c="#3a2a22" data-e="#f2eee5" data-voir="net"><a href="boutique.html#/p/eclairs"><figure class="index-photo cache" data-para-m="0,0,-6"><img data-para-m="0,-.08,0" src="../assets/photos/eclairs.jpg" alt="" width="478" height="806" loading="lazy"></figure><h3 data-para-m="9,0,0">Fingers feuilletés</h3><p>Fraise, framboise, mangue, pécan, pistache, noisette.</p></a></li>
+        <li data-c="#b9cf7a" data-e="#14120f" data-voir="net"><a href="boutique.html#/p/panier"><figure class="index-photo cache" data-para-m="0,0,6"><img data-para-m="0,-.08,0" src="../assets/photos/panier.jpg" alt="" width="478" height="806" loading="lazy"></figure><h3 data-para-m="-9,0,0">Paniers de fruits</h3><p>Pâte briochée feuilletée, financier, crème légère, confiture.</p></a></li>
+        <li data-c="#e3c9a0" data-e="#14120f" data-voir="net"><a href="boutique.html#/p/creme-brulee"><figure class="index-photo cache" data-para-m="0,0,-6"><img data-para-m="0,-.08,0" src="../assets/photos/creme-brulee.jpg" alt="" width="478" height="806" loading="lazy"></figure><h3 data-para-m="9,0,0">Beignet crème brûlée</h3><p>Caramélisée, servie sur l’or.</p></a></li>
+        <li data-c="#6b4423" data-e="#f2eee5" data-voir="net"><a href="boutique.html#/c/dejeuner"><figure class="index-photo cache" data-para-m="0,0,6"><img data-para-m="0,-.08,0" src="../assets/photos/buns.jpg" alt="" width="478" height="806" loading="lazy"></figure><h3 data-para-m="-9,0,0">Burgers &amp; sandwichs</h3><p>Pour le midi, pain maison.</p></a></li>
+        <li data-c="#c9142a" data-e="#f2eee5" data-voir="net"><a href="boutique.html#/p/noel"><figure class="index-photo cache" data-para-m="0,0,-6"><img data-para-m="0,-.08,0" src="../assets/photos/noel.jpg" alt="" width="478" height="806" loading="lazy"></figure><h3 data-para-m="9,0,0">Collection hiver</h3><p>Bonhomme de neige, pomme de pin, boule étoile, champignon.</p></a></li>
+      </ul>
+
+      <div class="apercu" id="apercu" aria-hidden="true"><span class="apercu-aplat"></span><div class="apercu-pile" id="apercuPile"></div></div>
+    </div>
+  </section>
+
+  <!-- 7. Sur commande -->
+  <section class="commande" id="commande" data-theme="nuit">
+    <div class="commande-texte">
+      <p class="repere">Sur commande</p>
+      <h2 class="titre" data-lignes>
+        <span class="ligne" data-para="-6,0,0" data-para-m="-12,0,0"><span>Pour vos fêtes,</span></span>
+        <span class="ligne" data-para="6,0,0" data-para-m="12,0,0"><span>sur commande.</span></span>
+      </h2>
+      <p data-voir="rideau"><span>Bouquets de roses en entremets, pièces à partager, coffrets noir et or. Dites-nous la date, le nombre de convives et l’envie du moment.</span></p>
+      <div class="actions" data-voir>
+        <a class="bouton plein" data-aimant href="boutique.html"><span>Commander en ligne</span></a>
+        <a class="bouton" data-aimant href="https://www.instagram.com/boulangerie_wm/" target="_blank" rel="noopener"><span>Écrire à la boutique</span></a>
+      </div>
+    </div>
+
+    <div class="eventail" id="eventail">
+      <span class="commande-aplat" aria-hidden="true" data-para="0,.22,-10" data-para-m="0,.16,-10"></span>
+      <figure style="--r:-1"><img src="../assets/photos/rose.jpg" alt="Entremets en forme de rose rouge" width="478" height="806" loading="lazy"><figcaption>Tarte Fashion Flower</figcaption></figure>
+      <figure style="--r:0"><img src="../assets/photos/gateau-roses.jpg" alt="Gâteau composé d’un bouquet de roses rouges" width="478" height="806" loading="lazy"><figcaption>Gâteau de roses</figcaption></figure>
+      <figure style="--r:1"><img src="../assets/photos/coffret.jpg" alt="Crunchy cakes dans leurs boîtes noires W&amp;M, avec leurs cuillères" width="478" height="806" loading="lazy"><figcaption>Crunchy cake</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 8. Venir -->
+  <section class="venir" id="venir" data-theme="mangue">
+    <h2 class="venir-titre" data-lignes>
+      <span class="ligne" data-para="-22,0,0" data-para-m="-30,0,0"><span>Passez</span></span>
+      <span class="ligne" data-para="22,0,0" data-para-m="30,0,0"><span>nous voir.</span></span>
+    </h2>
+
+    <div class="venir-grille">
+      <figure class="venir-photo" data-voir="net" data-para="0,-.07,-4" data-para-m="0,-.05,-5"><div class="cache"><img src="../assets/photos/devanture.jpg" alt="Devanture anthracite de la boulangerie W&amp;M, tapis rouge à l’entrée" width="478" height="806" loading="lazy" data-glisse=".12"></div><figcaption>La devanture, côté soleil.</figcaption></figure>
+
+      <div class="venir-infos">
+        <dl>
+          <div data-voir="rideau"><dt>Adresse</dt><dd>1 rue de Sainte-Geneviève<br>91240 Saint-Michel-sur-Orge</dd></div>
+          <div data-voir="rideau"><dt>Horaires</dt><dd>Du lundi au samedi<br>6 h — 21 h <span class="vivant" id="vivant"></span></dd></div>
+          <div data-voir="rideau"><dt>Suivre</dt><dd><a class="lien" href="https://www.instagram.com/boulangerie_wm/" target="_blank" rel="noopener">@boulangerie_wm</a></dd></div>
+        </dl>
+        <div class="actions" data-voir>
+          <a class="bouton plein" data-aimant href="https://www.google.com/maps/search/?api=1&amp;query=Boulangerie+W%26M+1+rue+de+Sainte-Genevi%C3%A8ve+91240+Saint-Michel-sur-Orge" target="_blank" rel="noopener"><span>Ouvrir l’itinéraire</span></a>
+          <a class="bouton" data-aimant href="boutique.html"><span>Commander en ligne</span></a>
+        </div>
+      </div>
+
+      <figure class="venir-file" data-voir="net" data-para="0,.22,5" data-para-m="0,.17,6"><div class="cache"><img src="../assets/photos/file.jpg" alt="File d’attente devant la boulangerie" width="268" height="483" loading="lazy"></div><figcaption>La file, un matin ordinaire.</figcaption></figure>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div class="pied-haut">
+    <p>Boulangerie W&amp;M<br>Pâtisserie en trompe-l’œil</p>
+    <p><a class="lien" href="boutique.html">Boutique</a><br><a class="lien" href="compte.html">Mon compte</a></p>
+    <div class="pied-client"><p>Déjà client ?</p><a class="bouton plein" href="compte.html"><span>Mon espace client <span aria-hidden="true">→</span></span></a></div>
+    <p><a class="lien" href="#haut">Retour en haut ↑</a></p>
+    <p>Photographies : @boulangerie_wm</p>
+    <a class="credit-agence" href="https://magar-developpement.fr/" target="_blank" rel="noopener">
+      <img src="../assets/magar-logo.svg" alt="" width="42" height="39" loading="lazy">
+      <span><small>Conception et réalisation</small>Magar Développement</span>
+    </a>
+  </div>
+  <p class="pied-geant" aria-hidden="true" data-para="0,.3,0,b"><span data-para="-34,0,0,b">W</span><b data-para="0,0,-200,b"><img src="../assets/logo-or.png" alt="" width="472" height="472"></b><span data-para="34,0,0,b">M</span></p>
+</footer>
+
+<script src="vendor/lenis.min.js"></script>
+<script src="main.js"></script>
+<script src="demo.js" defer></script>
+</body>
+</html>
